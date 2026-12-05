@@ -55,14 +55,11 @@ jobs:
 
       # Runs the unit tests plus the export_bindings test that regenerates
       # src/bindings.ts, proving the Rust <-> TypeScript contract still compiles.
+      # Runs the integration tests (tests/bindings.rs regenerates src/bindings.ts
+      # without opening a window) plus the binary targets.
       - name: cargo test
         working-directory: src-tauri
-        shell: pwsh
-        run: |
-          # The lib test harness links WebView2Loader.dll. Prefer the loader that
-          # cargo just built over any stale copy that may sit earlier on PATH.
-          $env:PATH = (Resolve-Path "target\debug").Path + ";" + $env:PATH
-          cargo test --no-fail-fast
+        run: cargo test --no-fail-fast
 
       - name: Check formatting
         working-directory: src-tauri

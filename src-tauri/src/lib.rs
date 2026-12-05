@@ -266,16 +266,3 @@ fn toggle_overlay_interactive(app: &AppHandle) {
     let _ = OverlayInteractiveToggled { interactive }.emit(app);
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// `cargo test --lib export_bindings` regenerates `src/bindings.ts` without
-    /// opening a window, which keeps CI honest about the IPC contract.
-    #[test]
-    fn export_bindings() {
-        specta_builder()
-            .export(Typescript::default(), BINDINGS_PATH)
-            .expect("failed to export TypeScript bindings");
-    }
-}

@@ -15,6 +15,10 @@ name = "boltstrap_lib"
 # makes cargo build the lib test harness with an unusable entry point on Windows
 # (STATUS_ENTRYPOINT_NOT_FOUND), which breaks `cargo test` in CI.
 crate-type = ["rlib"]
+# The lib unit-test harness cannot start on Windows CI runners (the produced
+# exe fails with STATUS_ENTRYPOINT_NOT_FOUND before main). The same assertions
+# live in `tests/bindings.rs`, an integration test that runs as a normal binary.
+test = false
 
 [build-dependencies]
 tauri-build = { version = "2.7.6", features = [] }
