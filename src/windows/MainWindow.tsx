@@ -31,7 +31,7 @@ const NAV_ITEMS = [
   { key: "settings", icon: Settings },
 ] as const satisfies ReadonlyArray<{ key: TabKey; icon: typeof Home }>;
 
-const APP_VERSION = "v0.1.0";
+const APP_VERSION = "v0.1.1";
 
 const LANGUAGE_LABELS: Record<string, string> = {
   "zh-TW": "繁體中文",

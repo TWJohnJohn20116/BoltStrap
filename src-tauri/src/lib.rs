@@ -5,6 +5,7 @@ pub mod commands;
 pub mod core;
 pub mod error;
 pub mod models;
+pub mod startup;
 pub mod state;
 
 use std::sync::atomic::Ordering;
@@ -82,6 +83,19 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
 
 /// Start the launcher. Called from `main.rs`.
 pub fn run() {
+    // Logging first: a release build has no console, so a silent exit is
+    // otherwise impossible to diagnose after the fact.
+    startup::log("================ BoltStrap starting ================");
+    startup::log(&format!(
+        "version {} / pid {} / exe {:?}",
+        env!("CARGO_PKG_VERSION"),
+        std::process::id(),
+        std::env::current_exe()
+    ));
+    startup::log(&format!("argv: {:?}", std::env::args().collect::<Vec<_>>()));
+    startup::install_panic_hook();
+    startup::log(&format!("log file: {}", startup::log_path().display()));
+
     let builder = specta_builder();
 
     // Only debug builds write the bindings, so a release build never mutates the
@@ -91,7 +105,35 @@ pub fn run() {
         .export(Typescript::default(), BINDINGS_PATH)
         .expect("failed to export TypeScript bindings to src/bindings.ts");
 
-    tauri::Builder::default()
+    let context = tauri::generate_context!();
+
+    // The updater plugin is only registered when tauri.conf.json actually
+    // carries a pubkey + endpoints. v0.1.x ships no signing key
+    // (createUpdaterArtifacts = false), so registering it could only produce a
+    // failing check(); it comes back in v0.2.0 once signing exists.
+    let updater_configured = {
+        let config = serde_json::to_value(context.config()).unwrap_or_default();
+        let updater = &config["plugins"]["updater"];
+        let pubkey = updater["pubkey"]
+            .as_str()
+            .map(|key| !key.trim().is_empty())
+            .unwrap_or(false);
+        let endpoints = updater["endpoints"]
+            .as_array()
+            .map(|list| !list.is_empty())
+            .unwrap_or(false);
+        pubkey && endpoints
+    };
+    startup::log(&format!(
+        "updater: {}",
+        if updater_configured {
+            "enabled (pubkey + endpoints configured)"
+        } else {
+            "disabled (no signing key yet, see v0.2.0)"
+        }
+    ));
+
+    let mut app = tauri::Builder::default()
         // Must be the first plugin: a second instance hands its argv to the
         // running process instead of starting a second launcher.
         .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
@@ -108,54 +150,86 @@ pub fn run() {
                 return;
             }
 
-            if let Some(window) = app.get_webview_window("main") {
-                let _ = window.show();
-                let _ = window.unminimize();
-                let _ = window.set_focus();
-            }
+            startup::log("single-instance: another launch requested, showing main");
+            show_main_window(app, "single-instance");
         }))
         .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .manage(AppState::new())
         .invoke_handler(builder.invoke_handler())
         .setup(move |app| {
             // Required for `events.*.listen()` to resolve event names.
             builder.mount_events(app);
+            startup::log("setup: events mounted");
 
             let handle = app.handle().clone();
             let state = app.state::<AppState>();
 
-            // UAC-free self-install + HKCU protocol takeover.
-            if let Err(err) = installer::bootstrap(&state.paths) {
-                eprintln!("BoltStrap: installer bootstrap failed: {err}");
+            // Tauri creates the configured windows immediately before this hook,
+            // so the main window always exists here. Show it first: every later
+            // step (tray, hotkey, workers, bootstrap) is cosmetic and must never
+            // be able to keep the launcher invisible.
+            show_main_window(&handle, "setup:start");
+
+            // Belt and braces: if something still hides the window, force it
+            // back once the event loop has settled.
+            let watchdog = handle.clone();
+            tauri::async_runtime::spawn(async move {
+                tokio::time::sleep(std::time::Duration::from_millis(1500)).await;
+                ensure_main_visible(&watchdog, "watchdog");
+            });
+
+            // UAC-free self-install + HKCU protocol takeover. Never fatal: a
+            // locked-down registry must not stop the launcher from starting.
+            match installer::bootstrap(&state.paths) {
+                Ok(()) => startup::log("ok   installer bootstrap + protocol takeover"),
+                Err(err) => startup::log(&format!(
+                    "warn installer bootstrap failed (non-fatal): {err}"
+                )),
             }
 
             // config.json / profiles/*.json / accounts.enc.json
-            if let Err(err) = state.reload_from_disk() {
-                eprintln!("BoltStrap: could not load persisted state: {err}");
+            match state.reload_from_disk() {
+                Ok(()) => startup::log("ok   persisted state loaded"),
+                Err(err) => startup::log(&format!(
+                    "warn persisted state unreadable (non-fatal): {err}"
+                )),
             }
 
             // cache/recent_games.json
             let recent = log_watcher::load_recent_games(&state.paths);
+            startup::log(&format!("ok   recent games loaded: {}", recent.len()));
             if !recent.is_empty() {
                 *AppState::lock(&state.recent_games) = recent;
             }
 
             let config = state.config_snapshot();
+            startup::log(&format!(
+                "ok   config: language={} minimize_to_tray={} multi_instance={}",
+                config.language, config.minimize_to_tray, config.multi_instance_enabled
+            ));
 
             // Hold the singleton objects when multi-instance is enabled.
-            if let Err(err) = multi_instance::apply_setting(&state, config.multi_instance_enabled) {
-                eprintln!("BoltStrap: multi-instance setup failed: {err}");
+            match multi_instance::apply_setting(&state, config.multi_instance_enabled) {
+                Ok(()) => startup::log("ok   multi-instance applied"),
+                Err(err) => startup::log(&format!(
+                    "warn multi-instance setup failed (non-fatal): {err}"
+                )),
             }
 
             // The overlay starts click-through; F8 (or the configured hotkey) flips it.
             if let Some(overlay) = app.get_webview_window("overlay") {
                 let _ = overlay.set_ignore_cursor_events(true);
+                startup::log("ok   overlay set to click-through");
+            } else {
+                startup::log("warn overlay window missing");
             }
 
-            if let Err(err) = build_tray(app) {
-                eprintln!("BoltStrap: tray icon unavailable: {err}");
+            // Tray and hotkey are conveniences. A taken F8 or a missing icon
+            // must not stop the launcher.
+            match build_tray(app) {
+                Ok(()) => startup::log("ok   tray icon created"),
+                Err(err) => startup::log(&format!("warn tray icon unavailable (non-fatal): {err}")),
             }
 
             // Close-to-tray instead of exiting.
@@ -171,34 +245,56 @@ pub fn run() {
                         }
                     }
                 });
-                let _ = window.show();
+                startup::log("ok   close-to-tray handler installed");
             }
 
-            if let Err(err) = register_hotkey(&handle, &config.overlay.toggle_hotkey) {
-                eprintln!("BoltStrap: hotkey registration failed: {err}");
+            match register_hotkey(&handle, &config.overlay.toggle_hotkey) {
+                Ok(()) => startup::log(&format!(
+                    "ok   hotkey registered ({})",
+                    config.overlay.toggle_hotkey
+                )),
+                Err(err) => startup::log(&format!(
+                    "warn hotkey registration failed (non-fatal): {err}"
+                )),
             }
 
             // Phase 4 background workers.
             window_tracker::spawn(handle.clone());
             log_watcher::spawn(handle.clone());
+            startup::log("ok   background workers spawned");
 
             // Cold start from the protocol handler: `BoltStrap.exe "roblox-player:..."`.
             let argv: Vec<String> = std::env::args().collect();
             if let Some(target) = protocol::from_argv(&argv) {
+                startup::log("cold start: launching from a roblox-player URI");
                 let uri_handle = handle.clone();
                 tauri::async_runtime::spawn(async move {
                     if let Err(err) =
                         crate::commands::home::handle_external_uri(uri_handle, target).await
                     {
-                        eprintln!("BoltStrap: cold-start URI launch failed: {err}");
+                        startup::log(&format!("warn cold-start URI launch failed: {err}"));
                     }
                 });
+            } else {
+                startup::log("cold start: no roblox-player URI, plain launch");
             }
 
+            // Final guarantee, after every fallible step has run.
+            show_main_window(&handle, "setup:end");
+            startup::log("setup: done");
             Ok(())
-        })
-        .run(tauri::generate_context!())
-        .expect("error while running BoltStrap");
+        });
+
+    if updater_configured {
+        app = app.plugin(tauri_plugin_updater::Builder::new().build());
+    }
+
+    if let Err(err) = app.run(context) {
+        startup::log(&format!("fatal: the event loop failed: {err}"));
+        return;
+    }
+
+    startup::log("exit: event loop finished normally");
 }
 
 /// System tray: show the main window / quit.
@@ -264,4 +360,48 @@ fn toggle_overlay_interactive(app: &AppHandle) {
     }
 
     let _ = OverlayInteractiveToggled { interactive }.emit(app);
+}
+
+/// Show, unminimize and focus the main window, logging every failure.
+///
+/// `show()` is deliberately called more than once during startup: the window is
+/// created hidden (`visible: false`), so a single missed call would leave the
+/// user staring at nothing.
+fn show_main_window(app: &AppHandle, reason: &str) {
+    let Some(window) = app.get_webview_window("main") else {
+        startup::log(&format!("warn window: main is missing ({reason})"));
+        return;
+    };
+
+    if let Err(err) = window.show() {
+        startup::log(&format!("warn window.show failed ({reason}): {err}"));
+    }
+    if let Err(err) = window.unminimize() {
+        startup::log(&format!("warn window.unminimize failed ({reason}): {err}"));
+    }
+    if let Err(err) = window.set_focus() {
+        startup::log(&format!("warn window.set_focus failed ({reason}): {err}"));
+    }
+
+    match window.is_visible() {
+        Ok(visible) => startup::log(&format!("window: main visible={visible} ({reason})")),
+        Err(err) => startup::log(&format!("warn window.is_visible failed ({reason}): {err}")),
+    }
+}
+
+/// Re-show the main window only when it is genuinely hidden.
+fn ensure_main_visible(app: &AppHandle, reason: &str) {
+    let Some(window) = app.get_webview_window("main") else {
+        startup::log(&format!("warn window: main is missing ({reason})"));
+        return;
+    };
+
+    match window.is_visible() {
+        Ok(true) => startup::log(&format!("window: main still visible ({reason})")),
+        Ok(false) => {
+            startup::log(&format!("window: main is hidden, forcing show ({reason})"));
+            show_main_window(app, reason);
+        }
+        Err(err) => startup::log(&format!("warn window.is_visible failed ({reason}): {err}")),
+    }
 }
