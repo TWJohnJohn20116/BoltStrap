@@ -1,17 +1,23 @@
+import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import {
+  Copy,
   Cpu,
   Globe,
   Home,
+  Minus,
   Package,
   Settings,
   SlidersHorizontal,
+  Square,
   Users,
+  X,
   Zap,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useToast } from "@/components/ToastProvider";
+import i18nInstance from "@/i18n";
 import { ipc, type AppConfig } from "@/lib/ipc";
 import AccountsPage from "@/pages/AccountsPage";
 import EnginePage from "@/pages/EnginePage";
@@ -31,7 +37,7 @@ const NAV_ITEMS = [
   { key: "settings", icon: Settings },
 ] as const satisfies ReadonlyArray<{ key: TabKey; icon: typeof Home }>;
 
-const APP_VERSION = "v0.1.1";
+const APP_VERSION = "v0.1.2";
 
 const LANGUAGE_LABELS: Record<string, string> = {
   "zh-TW": "繁體中文",
@@ -41,41 +47,123 @@ const LANGUAGE_LABELS: Record<string, string> = {
 
 function MainShell() {
   const { t, i18n } = useTranslation();
-  const toast = useToast();
+  const { showAppError } = useToast();
   const [activeTab, setActiveTab] = useState<TabKey>("home");
+  const [isMaximized, setIsMaximized] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     void ipc
       .getAppConfig()
       .then((config) => {
-        if (!cancelled && config.language) {
-          void i18n.changeLanguage(config.language);
+        if (!cancelled && config.language && config.language !== i18nInstance.language) {
+          void i18nInstance.changeLanguage(config.language);
         }
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          toast.showAppError(err);
+          showAppError(err);
         }
       });
 
     return () => {
       cancelled = true;
     };
-  }, [i18n, toast]);
+  }, [showAppError]);
+
+  useEffect(() => {
+    let disposed = false;
+    let unlistenResize: (() => void) | null = null;
+    let appWindow: ReturnType<typeof getCurrentWebviewWindow>;
+    try {
+      appWindow = getCurrentWebviewWindow();
+    } catch {
+      return;
+    }
+
+    const syncMaximized = () => {
+      void appWindow
+        .isMaximized()
+        .then((maximized) => {
+          if (!disposed) {
+            setIsMaximized(maximized);
+          }
+        })
+        .catch(() => {
+          // Ignore outside Tauri runtime.
+        });
+    };
+
+    syncMaximized();
+    void appWindow
+      .onResized(() => {
+        syncMaximized();
+      })
+      .then((fn) => {
+        if (disposed) {
+          fn();
+        } else {
+          unlistenResize = fn;
+        }
+      })
+      .catch(() => {
+        // Ignore outside Tauri runtime.
+      });
+
+    return () => {
+      disposed = true;
+      unlistenResize?.();
+    };
+  }, []);
 
   const handleConfigSaved = (config: AppConfig) => {
-    void i18n.changeLanguage(config.language);
+    if (config.language && config.language !== i18nInstance.language) {
+      void i18nInstance.changeLanguage(config.language);
+    }
+  };
+
+  const handleMinimize = () => {
+    try {
+      void getCurrentWebviewWindow().minimize();
+    } catch {
+      // No-op outside Tauri runtime.
+    }
+  };
+
+  const handleToggleMaximize = () => {
+    try {
+      const appWindow = getCurrentWebviewWindow();
+      void appWindow
+        .toggleMaximize()
+        .then(() => appWindow.isMaximized())
+        .then((maximized) => setIsMaximized(maximized))
+        .catch(() => {
+          // Ignore outside Tauri runtime.
+        });
+    } catch {
+      // No-op outside Tauri runtime.
+    }
+  };
+
+  const handleClose = () => {
+    try {
+      void getCurrentWebviewWindow().close();
+    } catch {
+      // No-op outside Tauri runtime.
+    }
   };
 
   const currentLangLabel = LANGUAGE_LABELS[i18n.language] ?? i18n.language;
 
   return (
-    <div className="flex h-screen w-screen flex-col bg-bolt-bg text-zinc-100 select-none">
-      {/* Top Minimal Header Bar */}
-      <header className="flex h-12 shrink-0 items-center justify-between border-b border-bolt-border bg-bolt-surface px-4">
-        <div className="flex items-center gap-2.5">
-          <span className="grid size-7 place-items-center rounded-lg bg-bolt-accent text-zinc-950 shadow-sm shadow-bolt-accent/30">
+    <div className="flex h-screen w-screen flex-col overflow-hidden border border-bolt-border bg-bolt-bg text-zinc-100 select-none">
+      {/* Top Frameless Custom Titlebar */}
+      <header className="flex h-12 shrink-0 items-center justify-between border-b border-bolt-border bg-bolt-surface pl-4">
+        <div
+          data-tauri-drag-region="deep"
+          className="flex h-full min-w-0 flex-1 items-center gap-2.5 pr-4"
+        >
+          <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-bolt-accent text-zinc-950 shadow-sm shadow-bolt-accent/30">
             <Zap className="size-4 fill-current" />
           </span>
           <span className="text-sm font-bold tracking-tight text-zinc-100">
@@ -86,15 +174,58 @@ function MainShell() {
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setActiveTab("settings")}
-          title={t("settings.language")}
-          className="inline-flex items-center gap-1.5 rounded-full border border-bolt-border bg-bolt-card px-2.5 py-1 text-xs font-medium text-zinc-300 transition-colors hover:border-bolt-accent/60 hover:text-bolt-accent"
+        <div
+          data-tauri-drag-region="false"
+          className="flex h-full shrink-0 items-center"
         >
-          <Globe className="size-3.5 text-bolt-accent" />
-          <span>{currentLangLabel}</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("settings")}
+            title={t("settings.language")}
+            className="mr-2 inline-flex items-center gap-1.5 rounded-full border border-bolt-border bg-bolt-card px-2.5 py-1 text-xs font-medium text-zinc-300 transition-colors hover:border-bolt-accent/60 hover:text-bolt-accent"
+          >
+            <Globe className="size-3.5 text-bolt-accent" />
+            <span>{currentLangLabel}</span>
+          </button>
+
+          <span className="h-5 w-px bg-bolt-border" aria-hidden="true" />
+
+          <div className="flex h-full items-center">
+            <button
+              type="button"
+              onClick={handleMinimize}
+              title={t("common.minimize")}
+              aria-label={t("common.minimize")}
+              className="grid h-full w-11 place-items-center text-zinc-400 transition-colors hover:bg-bolt-card hover:text-zinc-100"
+            >
+              <Minus className="size-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleToggleMaximize}
+              title={isMaximized ? t("common.restore") : t("common.maximize")}
+              aria-label={isMaximized ? t("common.restore") : t("common.maximize")}
+              className="grid h-full w-11 place-items-center text-zinc-400 transition-colors hover:bg-bolt-card hover:text-zinc-100"
+            >
+              {isMaximized ? (
+                <Copy className="size-3.5" />
+              ) : (
+                <Square className="size-3.5" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleClose}
+              title={t("common.close")}
+              aria-label={t("common.close")}
+              className="grid h-full w-11 place-items-center text-zinc-400 transition-colors hover:bg-rose-500 hover:text-white"
+            >
+              <X className="size-4" />
+            </button>
+          </div>
+        </div>
       </header>
 
       {/* Body: Fixed Sidebar + Active Page */}

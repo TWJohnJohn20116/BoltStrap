@@ -24,7 +24,7 @@ import {
 
 export default function EnginePage() {
   const { t, i18n } = useTranslation();
-  const toast = useToast();
+  const { showAppError, success } = useToast();
 
   // Diagnostics state
   const [issues, setIssues] = useState<DiagnosticIssue[]>([]);
@@ -57,11 +57,11 @@ export default function EnginePage() {
       setIssues(result);
       setHasScanned(true);
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
     } finally {
       setScanning(false);
     }
-  }, [toast]);
+  }, [showAppError]);
 
   const handleSyncFflags = useCallback(async () => {
     setSyncingFflags(true);
@@ -69,11 +69,11 @@ export default function EnginePage() {
       const list = await ipc.syncFflagAllowlist();
       setFflags(list);
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
     } finally {
       setSyncingFflags(false);
     }
-  }, [toast]);
+  }, [showAppError]);
 
   useEffect(() => {
     void loadGlobalProfile();
@@ -84,10 +84,10 @@ export default function EnginePage() {
     setFixingId(issueId);
     try {
       await ipc.fixDiagnosticIssue(issueId);
-      toast.success(t("engine.fix"));
+      success(t("engine.fix"));
       await handleRunDiagnostics();
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
     } finally {
       setFixingId(null);
     }
@@ -112,9 +112,9 @@ export default function EnginePage() {
       };
       await ipc.saveProfile(updated);
       setGlobalProfile(updated);
-      toast.success(`${def.name} → ${t("profiles.global")}`);
+      success(`${def.name} → ${t("profiles.global")}`);
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
     } finally {
       setAddingFlag(null);
     }

@@ -26,7 +26,7 @@ const CATEGORIES: ModCategory[] = ["bundle", "cursor", "font", "sound", "skybox"
 
 export default function ModsPage() {
   const { t } = useTranslation();
-  const toast = useToast();
+  const { error, showAppError, success } = useToast();
 
   const [mods, setMods] = useState<ModPack[]>([]);
   const [conflicts, setConflicts] = useState<ModConflict[]>([]);
@@ -69,11 +69,11 @@ export default function ModsPage() {
         setConflicts([]);
       }
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
     } finally {
       setLoading(false);
     }
-  }, [toast]);
+  }, [showAppError]);
 
   useEffect(() => {
     void loadMods();
@@ -91,10 +91,10 @@ export default function ModsPage() {
       }
       setImporting(true);
       const imported = await ipc.importModPackage(selected);
-      toast.success(imported.name);
+      success(imported.name);
       await loadMods();
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
     } finally {
       setImporting(false);
     }
@@ -111,10 +111,10 @@ export default function ModsPage() {
       }
       setImporting(true);
       const imported = await ipc.importModPackage(selected);
-      toast.success(imported.name);
+      success(imported.name);
       await loadMods();
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
     } finally {
       setImporting(false);
     }
@@ -131,7 +131,7 @@ export default function ModsPage() {
       );
       setConflicts(freshConflicts);
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
     } finally {
       setBusyId(null);
     }
@@ -157,7 +157,7 @@ export default function ModsPage() {
       const freshConflicts = await ipc.reorderMods(reindexed.map((m) => m.id));
       setConflicts(freshConflicts);
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
       await loadMods();
     } finally {
       setBusyId(null);
@@ -168,10 +168,10 @@ export default function ModsPage() {
     setBusyId(modId);
     try {
       await ipc.deleteMod(modId);
-      toast.success(t("mods.delete"));
+      success(t("mods.delete"));
       await loadMods();
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
     } finally {
       setBusyId(null);
     }
@@ -193,7 +193,7 @@ export default function ModsPage() {
 
   const handleConfirmExport = async () => {
     if (exportSelectedIds.length === 0) {
-      toast.error(t("mods.empty"));
+      error(t("mods.empty"));
       return;
     }
 
@@ -228,9 +228,9 @@ export default function ModsPage() {
         meta,
       });
       setShowExportModal(false);
-      toast.success(t("mods.export"));
+      success(t("mods.export"));
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
     } finally {
       setExporting(false);
     }

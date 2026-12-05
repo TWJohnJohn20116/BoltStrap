@@ -63,7 +63,7 @@ function safePreviewUrl(path: string | null): string | null {
 
 export default function SettingsPage({ onConfigSaved }: SettingsPageProps) {
   const { t, i18n } = useTranslation();
-  const toast = useToast();
+  const { showAppError, success } = useToast();
 
   const [config, setConfig] = useState<AppConfig | null>(null);
   const [loading, setLoading] = useState(true);
@@ -78,11 +78,11 @@ export default function SettingsPage({ onConfigSaved }: SettingsPageProps) {
       const loaded = await ipc.getAppConfig();
       setConfig(loaded);
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
     } finally {
       setLoading(false);
     }
-  }, [toast]);
+  }, [showAppError]);
 
   useEffect(() => {
     void loadConfig();
@@ -93,7 +93,9 @@ export default function SettingsPage({ onConfigSaved }: SettingsPageProps) {
       return;
     }
     setConfig({ ...config, language: nextLang });
-    void i18n.changeLanguage(nextLang);
+    if (nextLang !== i18n.language) {
+      void i18n.changeLanguage(nextLang);
+    }
   };
 
   const handleBrowseSplashMedia = async () => {
@@ -124,7 +126,7 @@ export default function SettingsPage({ onConfigSaved }: SettingsPageProps) {
         },
       });
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
     }
   };
 
@@ -135,11 +137,13 @@ export default function SettingsPage({ onConfigSaved }: SettingsPageProps) {
     setSaving(true);
     try {
       await ipc.saveAppConfig(config);
-      void i18n.changeLanguage(config.language);
+      if (config.language !== i18n.language) {
+        void i18n.changeLanguage(config.language);
+      }
       onConfigSaved?.(config);
-      toast.success(t("common.save"));
+      success(t("common.save"));
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
     } finally {
       setSaving(false);
     }
@@ -150,9 +154,9 @@ export default function SettingsPage({ onConfigSaved }: SettingsPageProps) {
     try {
       await ipc.restoreCleanRoblox();
       setShowRestoreConfirm(false);
-      toast.success(t("settings.restore_clean"));
+      success(t("settings.restore_clean"));
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
     } finally {
       setRestoring(false);
     }

@@ -55,7 +55,7 @@ function parseValueByHint(raw: string, hintType?: string): JsonValue {
 
 export default function ProfilesPage() {
   const { t, i18n } = useTranslation();
-  const toast = useToast();
+  const { error, showAppError, success } = useToast();
 
   const [profiles, setProfiles] = useState<GameProfile[]>([]);
   const [mods, setMods] = useState<ModPack[]>([]);
@@ -99,11 +99,11 @@ export default function ProfilesPage() {
       setMods(modList);
       setAllowlist(fflagList);
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
     } finally {
       setLoading(false);
     }
-  }, [toast]);
+  }, [showAppError]);
 
   useEffect(() => {
     void loadData();
@@ -114,7 +114,10 @@ export default function ProfilesPage() {
     const found =
       profiles.find((p) => profileKey(p) === selectedKey) ?? profiles[0] ?? null;
     if (found) {
-      setSelectedKey(profileKey(found));
+      const nextKey = profileKey(found);
+      if (nextKey !== selectedKey) {
+        setSelectedKey(nextKey);
+      }
       setDraft({
         ...found,
         enabledModIds: found.enabledModIds ? [...found.enabledModIds] : null,
@@ -132,7 +135,7 @@ export default function ProfilesPage() {
     const placeId = newPlaceId.trim();
     const displayName = newDisplayName.trim() || `Place ${placeId}`;
     if (!placeId) {
-      toast.error(t("profiles.place_id"));
+      error(t("profiles.place_id"));
       return;
     }
 
@@ -150,9 +153,9 @@ export default function ProfilesPage() {
       setNewDisplayName("");
       setSelectedKey(placeId);
       await loadData();
-      toast.success(t("common.save"));
+      success(t("common.save"));
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
     }
   };
 
@@ -164,9 +167,9 @@ export default function ProfilesPage() {
         setSelectedKey(GLOBAL_KEY);
       }
       await loadData();
-      toast.success(t("common.delete"));
+      success(t("common.delete"));
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
     }
   };
 
@@ -267,9 +270,9 @@ export default function ProfilesPage() {
     try {
       await ipc.saveProfile(draft);
       await loadData();
-      toast.success(t("common.save"));
+      success(t("common.save"));
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
     } finally {
       setSaving(false);
     }

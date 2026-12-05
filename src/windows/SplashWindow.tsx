@@ -3,6 +3,8 @@ import { Shield, Zap } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import i18nInstance from "@/i18n";
+
 import {
   ipc,
   ipcEvents,
@@ -40,7 +42,7 @@ function safeAssetUrl(path: string | null): string | null {
 
 /** Frameless, transparent splash window driven by `launch-progress`. */
 export default function SplashWindow() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [splash, setSplash] = useState<SplashConfig>(DEFAULT_SPLASH);
   const [progress, setProgress] = useState<LaunchProgressPayload>(INITIAL_PROGRESS);
 
@@ -56,8 +58,8 @@ export default function SplashWindow() {
             return;
           }
           setSplash(config.splash);
-          if (config.language) {
-            void i18n.changeLanguage(config.language);
+          if (config.language && config.language !== i18nInstance.language) {
+            void i18nInstance.changeLanguage(config.language);
           }
         })
         .catch(() => {
@@ -92,7 +94,7 @@ export default function SplashWindow() {
       disposed = true;
       unlisten?.();
     };
-  }, [i18n]);
+  }, []);
 
   if (splash.mode === "silent") {
     return <div data-tauri-drag-region className="h-screen w-screen bg-transparent" />;

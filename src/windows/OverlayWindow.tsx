@@ -11,6 +11,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useToast } from "@/components/ToastProvider";
+import i18nInstance from "@/i18n";
 import {
   ipc,
   ipcEvents,
@@ -43,7 +44,7 @@ function formatElapsedHms(startedAtTs: number, nowMs: number): string {
 
 /** Always-on-top, click-through overlay HUD toggled via global hotkey (default F8). */
 export default function OverlayWindow() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const toast = useToast();
 
   const [overlay, setOverlay] = useState<OverlayConfig>(DEFAULT_OVERLAY);
@@ -57,13 +58,13 @@ export default function OverlayWindow() {
     try {
       const config = await ipc.getAppConfig();
       setOverlay(config.overlay);
-      if (config.language) {
-        void i18n.changeLanguage(config.language);
+      if (config.language && config.language !== i18nInstance.language) {
+        void i18nInstance.changeLanguage(config.language);
       }
     } catch {
       // Keep default overlay settings outside Tauri preview.
     }
-  }, [i18n]);
+  }, []);
 
   useEffect(() => {
     let disposed = false;

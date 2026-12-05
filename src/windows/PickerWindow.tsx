@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useToast } from "@/components/ToastProvider";
+import i18nInstance from "@/i18n";
 import {
   ipc,
   ipcEvents,
@@ -21,8 +22,8 @@ function hideCurrentWindow(): void {
 
 /** Frameless multi-account picker shown for `uri-account-picker-requested`. */
 export default function PickerWindow() {
-  const { t, i18n } = useTranslation();
-  const toast = useToast();
+  const { t } = useTranslation();
+  const { showAppError } = useToast();
 
   const [accounts, setAccounts] = useState<AccountInfo[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -34,13 +35,13 @@ export default function PickerWindow() {
   const syncLanguage = useCallback(async () => {
     try {
       const config = await ipc.getAppConfig();
-      if (config.language) {
-        void i18n.changeLanguage(config.language);
+      if (config.language && config.language !== i18nInstance.language) {
+        void i18nInstance.changeLanguage(config.language);
       }
     } catch {
       // Ignore outside Tauri preview.
     }
-  }, [i18n]);
+  }, []);
 
   const loadAccounts = useCallback(async () => {
     setLoading(true);
@@ -60,11 +61,11 @@ export default function PickerWindow() {
         return mostRecentValid ? [mostRecentValid.userId] : [];
       });
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
     } finally {
       setLoading(false);
     }
-  }, [toast]);
+  }, [showAppError]);
 
   useEffect(() => {
     let disposed = false;
@@ -122,7 +123,7 @@ export default function PickerWindow() {
       });
       hideCurrentWindow();
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
     } finally {
       setLaunching(false);
     }

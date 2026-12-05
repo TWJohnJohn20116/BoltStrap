@@ -51,6 +51,10 @@ let toastSeq = 0;
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
+  // Keep latest `t` in a ref so `showAppError` (and the memoized context value)
+  // never changes reference when i18next fires `languageChanged`.
+  const tRef = useRef(t);
+  tRef.current = t;
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
 
@@ -148,8 +152,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const showAppError = useCallback(
     (err: unknown) => {
+      const translate = tRef.current;
       if (isAppError(err)) {
-        const translated = t(`errors.${err.code}`, { defaultValue: err.code });
+        const translated = translate(`errors.${err.code}`, { defaultValue: err.code });
         push("error", translated, {
           code: err.code,
           details: err.details ?? undefined,
@@ -158,16 +163,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       }
 
       if (err instanceof Error) {
-        push("error", err.message || t("errors.PROCESS_LAUNCH_FAILED"), {
+        push("error", err.message || translate("errors.PROCESS_LAUNCH_FAILED"), {
           details: err.stack,
         });
         return;
       }
 
       const raw = typeof err === "string" ? err : JSON.stringify(err);
-      push("error", raw || t("errors.PROCESS_LAUNCH_FAILED"));
+      push("error", raw || translate("errors.PROCESS_LAUNCH_FAILED"));
     },
-    [push, t],
+    [push],
   );
 
   const api = useMemo<ToastApi>(

@@ -66,7 +66,7 @@ function formatPlaytime(seconds: number): string {
 
 export default function HomePage() {
   const { t } = useTranslation();
-  const toast = useToast();
+  const { error, showAppError, success } = useToast();
 
   const [health, setHealth] = useState<SystemHealth | null>(null);
   const [recentGames, setRecentGames] = useState<RecentGame[]>([]);
@@ -104,11 +104,11 @@ export default function HomePage() {
         return firstValid ? [firstValid.userId] : [];
       });
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
     } finally {
       setLoading(false);
     }
-  }, [toast]);
+  }, [showAppError]);
 
   useEffect(() => {
     void loadData();
@@ -143,11 +143,11 @@ export default function HomePage() {
   ) => {
     const cleanPlaceId = extractPlaceId(targetPlaceId);
     if (!/^\d+$/.test(cleanPlaceId)) {
-      toast.error(t("profiles.place_id"));
+      error(t("profiles.place_id"));
       return;
     }
     if (selectedAccountIds.length === 0) {
-      toast.error(t("accounts.empty"));
+      error(t("accounts.empty"));
       return;
     }
 
@@ -159,12 +159,12 @@ export default function HomePage() {
         accountIds: selectedAccountIds,
         safeMode,
       });
-      toast.success(
+      success(
         `${t("launch.stage_ready")} (PID: ${pids.join(", ")})`,
       );
       await loadData();
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
     } finally {
       setLaunching(false);
     }
@@ -173,9 +173,9 @@ export default function HomePage() {
   const handleCopyText = async (value: string) => {
     try {
       await navigator.clipboard.writeText(value);
-      toast.success(t("common.copied"));
+      success(t("common.copied"));
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
     }
   };
 

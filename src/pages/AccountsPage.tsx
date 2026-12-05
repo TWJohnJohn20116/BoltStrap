@@ -31,7 +31,7 @@ function formatCountdown(remainingMs: number): string {
 
 export default function AccountsPage() {
   const { t } = useTranslation();
-  const toast = useToast();
+  const { info, showAppError, success } = useToast();
 
   const [accounts, setAccounts] = useState<AccountInfo[]>([]);
   const [loading, setLoading] = useState(true);
@@ -49,11 +49,11 @@ export default function AccountsPage() {
       const list = await ipc.listAccounts();
       setAccounts(list);
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
     } finally {
       setLoading(false);
     }
-  }, [toast]);
+  }, [showAppError]);
 
   useEffect(() => {
     void loadAccounts();
@@ -78,10 +78,10 @@ export default function AccountsPage() {
     setWebviewLoading(true);
     try {
       const added = await ipc.openWebviewLogin();
-      toast.success(`${added.displayName} (@${added.username})`);
+      success(`${added.displayName} (@${added.username})`);
       await loadAccounts();
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
     } finally {
       setWebviewLoading(false);
     }
@@ -94,7 +94,7 @@ export default function AccountsPage() {
       setQuickSession(session);
       setNowMs(Date.now());
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
     } finally {
       setStartingQuick(false);
     }
@@ -112,13 +112,13 @@ export default function AccountsPage() {
       );
       if (account) {
         setQuickSession(null);
-        toast.success(`${account.displayName} (@${account.username})`);
+        success(`${account.displayName} (@${account.username})`);
         await loadAccounts();
       } else {
-        toast.info(t("accounts.quick_login_hint"));
+        info(t("accounts.quick_login_hint"));
       }
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
     } finally {
       setPollingQuick(false);
     }
@@ -127,9 +127,9 @@ export default function AccountsPage() {
   const handleCopyCode = async (code: string) => {
     try {
       await navigator.clipboard.writeText(code);
-      toast.success(t("common.copied"));
+      success(t("common.copied"));
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
     }
   };
 
@@ -138,9 +138,9 @@ export default function AccountsPage() {
     try {
       await ipc.removeAccount(userId);
       setAccounts((prev) => prev.filter((item) => item.userId !== userId));
-      toast.success(t("accounts.remove"));
+      success(t("accounts.remove"));
     } catch (err) {
-      toast.showAppError(err);
+      showAppError(err);
     } finally {
       setRemovingId(null);
     }

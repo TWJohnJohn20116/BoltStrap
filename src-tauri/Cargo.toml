@@ -1,6 +1,6 @@
 [package]
 name = "boltstrap"
-version = "0.1.1"
+version = "0.1.2"
 description = "BoltStrap - a safe, UAC-free, open-source Roblox launcher"
 authors = ["BoltStrap Contributors"]
 edition = "2021"
