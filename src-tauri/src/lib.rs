@@ -265,4 +265,3 @@ fn toggle_overlay_interactive(app: &AppHandle) {
 
     let _ = OverlayInteractiveToggled { interactive }.emit(app);
 }
-
