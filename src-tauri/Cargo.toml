@@ -11,7 +11,10 @@ default-run = "boltstrap"
 
 [lib]
 name = "boltstrap_lib"
-crate-type = ["staticlib", "cdylib", "rlib"]
+# Desktop-only crate: `rlib` is all Tauri needs. Keeping `staticlib`/`cdylib`
+# makes cargo build the lib test harness with an unusable entry point on Windows
+# (STATUS_ENTRYPOINT_NOT_FOUND), which breaks `cargo test` in CI.
+crate-type = ["rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2.7.6", features = [] }
