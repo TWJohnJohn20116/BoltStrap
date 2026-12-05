@@ -1,0 +1,101 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "要發布的版本標籤（例如 v0.1.0），留空則使用 tauri.conf.json 的版本"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  publish:
+    name: Build Windows installers and publish release
+    runs-on: windows-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js (LTS)
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Setup Rust (stable / MSVC)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Rust artifacts
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+          key: release-${{ runner.os }}
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      # tauri-action runs the configured beforeBuildCommand (npm run build) and
+      # then tauri build, producing the NSIS .exe and the WiX .msi.
+      #
+      # Signing: src-tauri/tauri.conf.json keeps bundle.createUpdaterArtifacts at
+      # false, so the build never asks for TAURI_SIGNING_PRIVATE_KEY. Turn it back
+      # on only after the secret and bundle.pubkey are configured.
+      - name: Build and publish
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ inputs.tag != '' && inputs.tag || 'v__VERSION__' }}
+          releaseName: "BoltStrap v__VERSION__"
+          releaseBody: |
+            BoltStrap v__VERSION__ — Windows 免管理員權限的 Roblox 啟動器。
+
+            ## 下載
+            - BoltStrap___VERSION___x64-setup.exe — NSIS 安裝檔（推薦）
+            - BoltStrap___VERSION___x64_en-US.msi — MSI 安裝檔（企業部署用）
+
+            ## 本版重點
+            - FFlag 白名單雲端同步（GitHub Raw 資料來源）
+            - 診斷面板補齊多語系標題與說明（zh-TW / zh-CN / en）
+            - GitHub Actions 雲端建置與自動發布
+
+            ## 系統需求
+            - Windows 10 1809 以上 / Windows 11（x64）
+            - 已安裝 WebView2 Runtime（Windows 11 內建）
+
+            ## 安全聲明
+            BoltStrap 不會讀取或修改 Roblox 的記憶體、不會注入執行緒、不會繞過反作弊。
+            它只做三件事：管理登入帳號、以硬連結掛載外觀檔案、寫入白名單內的 ClientAppSettings.json。
+          releaseDraft: false
+          prerelease: false
+          args: --target x86_64-pc-windows-msvc
+
+      - name: Summarise release assets
+        if: always()
+        shell: pwsh
+        run: |
+          $bundle = "src-tauri/target/x86_64-pc-windows-msvc/release/bundle"
+          if (Test-Path $bundle) {
+            Get-ChildItem -Recurse $bundle |
+              Where-Object { -not $_.PSIsContainer } |
+              Select-Object FullName, Length | Format-Table -AutoSize
+          } else {
+            Write-Host "No bundle directory was produced."
+          }

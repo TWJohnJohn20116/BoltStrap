@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  windows:
+    name: Frontend build + Rust tests (windows-latest)
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js (LTS)
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Setup Rust (stable / MSVC)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+          components: rustfmt
+
+      - name: Cache Rust artifacts
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+          key: ci-${{ runner.os }}
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build frontend (tsc + vite)
+        run: npm run build
+
+      # The Tauri build script (src-tauri/build.rs) validates tauri.conf.json and
+      # expects ../dist to exist, so the frontend build always runs first.
+      - name: cargo check (all targets)
+        working-directory: src-tauri
+        run: cargo check --all-targets
+
+      # Runs the unit tests plus the export_bindings test that regenerates
+      # src/bindings.ts, proving the Rust <-> TypeScript contract still compiles.
+      - name: cargo test
+        working-directory: src-tauri
+        run: cargo test --all-targets --no-fail-fast
+
+      - name: Check formatting
+        working-directory: src-tauri
+        run: cargo fmt --all -- --check
+
+      - name: Upload bindings artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-artifacts
+          if-no-files-found: ignore
+          path: |
+            src/bindings.ts
+          retention-days: 7

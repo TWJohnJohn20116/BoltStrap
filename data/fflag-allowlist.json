@@ -1,0 +1,112 @@
+[
+  {
+    "name": "DFIntTaskSchedulerTargetFps",
+    "valueType": "int",
+    "defaultValue": 240,
+    "description": "解除 Roblox 預設 60 FPS 上限；填入目標幀數（例如 240）。",
+    "descriptionEn": "Lifts Roblox's default 60 FPS cap; set it to your target frame rate (240 is a good start).",
+    "category": "rendering",
+    "allowlisted": true,
+    "minLauncherVersion": null,
+    "lastSyncedTs": null
+  },
+  {
+    "name": "FFlagDebugGraphicsPreferD3D11",
+    "valueType": "bool",
+    "defaultValue": true,
+    "description": "強制使用 Direct3D 11 渲染後端，可改善部分顯示卡的黑畫面。",
+    "descriptionEn": "Forces the Direct3D 11 rendering backend, which fixes black screens on some GPUs.",
+    "category": "rendering",
+    "allowlisted": true,
+    "minLauncherVersion": null,
+    "lastSyncedTs": null
+  },
+  {
+    "name": "FFlagDebugGraphicsPreferVulkan",
+    "valueType": "bool",
+    "defaultValue": false,
+    "description": "改用 Vulkan 渲染後端（僅部分顯示卡支援，需自行承擔風險）。",
+    "descriptionEn": "Switches to the Vulkan rendering backend. Only some GPUs support it, and it is experimental.",
+    "category": "rendering",
+    "allowlisted": true,
+    "minLauncherVersion": null,
+    "lastSyncedTs": null
+  },
+  {
+    "name": "DFIntDebugFRMQualityLevelOverride",
+    "valueType": "int",
+    "defaultValue": 21,
+    "description": "覆寫畫質等級（1～21，數字越高越精細）。",
+    "descriptionEn": "Overrides the graphics quality level (1-21; higher is sharper and heavier).",
+    "category": "rendering",
+    "allowlisted": true,
+    "minLauncherVersion": null,
+    "lastSyncedTs": null
+  },
+  {
+    "name": "FIntRenderShadowIntensity",
+    "valueType": "int",
+    "defaultValue": 0,
+    "description": "陰影強度百分比，0 表示完全關閉陰影。",
+    "descriptionEn": "Shadow intensity in percent; 0 disables shadows entirely.",
+    "category": "rendering",
+    "allowlisted": true,
+    "minLauncherVersion": null,
+    "lastSyncedTs": null
+  },
+  {
+    "name": "FFlagDisablePostFx",
+    "valueType": "bool",
+    "defaultValue": false,
+    "description": "關閉後製特效（景深、泛光），可提升低階設備的幀數。",
+    "descriptionEn": "Disables post-processing effects such as depth of field and bloom; helps low-end machines.",
+    "category": "rendering",
+    "allowlisted": true,
+    "minLauncherVersion": null,
+    "lastSyncedTs": null
+  },
+  {
+    "name": "DFIntS2PhysicsSenderRate",
+    "valueType": "int",
+    "defaultValue": 15,
+    "description": "物理同步封包頻率；提高可讓移動更平滑，但會增加流量。",
+    "descriptionEn": "Physics replication rate. Raising it smooths movement but costs bandwidth.",
+    "category": "network",
+    "allowlisted": true,
+    "minLauncherVersion": null,
+    "lastSyncedTs": null
+  },
+  {
+    "name": "DFIntConnectionMTUSize",
+    "valueType": "int",
+    "defaultValue": 1400,
+    "description": "連線 MTU 大小，網路不穩定時可調低。",
+    "descriptionEn": "Connection MTU size. Lower it on unstable or tunnelled networks.",
+    "category": "network",
+    "allowlisted": true,
+    "minLauncherVersion": null,
+    "lastSyncedTs": null
+  },
+  {
+    "name": "FFlagHandleAltEnterFullscreenManually",
+    "valueType": "bool",
+    "defaultValue": false,
+    "description": "讓 Alt+Enter 交由系統處理，避免遊戲誤切全螢幕。",
+    "descriptionEn": "Lets the OS handle Alt+Enter instead of the client, avoiding accidental fullscreen toggles.",
+    "category": "input",
+    "allowlisted": true,
+    "minLauncherVersion": null,
+    "lastSyncedTs": null
+  },
+  {
+    "name": "FFlagDebugSkyGray",
+    "valueType": "bool",
+    "defaultValue": false,
+    "description": "將天空盒顯示為灰色，僅供除錯使用。",
+    "descriptionEn": "Renders the skybox in flat gray. Debugging only.",
+    "category": "debug",
+    "allowlisted": true,
+    "minLauncherVersion": null,
+    "lastSyncedTs": null
+  }
+]

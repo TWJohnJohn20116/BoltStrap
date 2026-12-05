@@ -1,0 +1,159 @@
+{
+  "nav": {
+    "home": "Home",
+    "accounts": "Accounts",
+    "profiles": "Profiles",
+    "mods": "Mod Packs",
+    "engine": "Engine & Diagnostics",
+    "settings": "Appearance & Settings"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "confirm": "Confirm",
+    "refresh": "Refresh",
+    "loading": "Loading…",
+    "empty": "Nothing here yet",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "search": "Search",
+    "close": "Close",
+    "retry": "Retry",
+    "copied": "Copied",
+    "apply": "Apply",
+    "browse": "Browse"
+  },
+  "home": {
+    "title": "Home",
+    "launch": "Launch",
+    "launching": "Launching…",
+    "safe_mode": "Launch in safe mode",
+    "recent": "Recently played",
+    "no_recent": "No games yet - start one from the Roblox website.",
+    "system_health": "System status",
+    "protocol_ok": "roblox-player: handled by BoltStrap",
+    "protocol_missing": "roblox-player: is not registered to BoltStrap",
+    "roblox_version": "Roblox version",
+    "update_available": "An update is available",
+    "locked_fps": "Frame cap detected",
+    "mod_conflicts": "Mod conflicts",
+    "accounts": "Stored accounts",
+    "job_id": "Server JobId",
+    "copy_job_id": "Copy JobId"
+  },
+  "accounts": {
+    "title": "Accounts",
+    "add_account": "Add account",
+    "webview_login": "Open the official login window",
+    "quick_login": "Use a quick login code",
+    "quick_login_hint": "Enter this 6-digit code on the official login page",
+    "code": "Code",
+    "poll": "Check login status",
+    "remove": "Remove account",
+    "last_used": "Last used",
+    "invalid": "Session expired",
+    "empty": "No accounts stored yet"
+  },
+  "profiles": {
+    "title": "Profiles",
+    "global": "Global profile",
+    "per_game": "Per-game override",
+    "new": "New profile",
+    "place_id": "PlaceId",
+    "display_name": "Name",
+    "fflags": "FFlags",
+    "mods": "Enabled packs",
+    "delete_confirm": "Delete this per-game override?"
+  },
+  "mods": {
+    "title": "Mod Packs",
+    "import": "Import pack",
+    "export": "Export .boltpack",
+    "delete": "Delete pack",
+    "priority": "Priority",
+    "conflicts": "Conflicts",
+    "conflict_hint": "Lower numbers win; the highest priority file is the one mounted.",
+    "files": "Files",
+    "empty": "No mod packs installed",
+    "drop_hint": "Accepts .boltpack archives or a Corestrap Modifications folder"
+  },
+  "engine": {
+    "title": "Engine & Diagnostics",
+    "sync_fflags": "Sync FFlag allowlist",
+    "diagnostics": "Run diagnostics",
+    "run": "Scan now",
+    "fix": "Fix automatically",
+    "fixable": "Auto-fixable",
+    "not_fixable": "Needs manual work",
+    "no_issues": "No issues detected",
+    "allowlisted": "Allowlisted",
+    "blocked": "Blocked"
+  },
+  "settings": {
+    "title": "Appearance & Settings",
+    "language": "Language",
+    "minimize_to_tray": "Minimize to tray on close",
+    "skip_picker": "Skip the picker with a single account",
+    "multi_instance": "Enable multi-instance",
+    "check_updates": "Check for launcher updates on start",
+    "splash": "Splash screen",
+    "overlay": "Overlay",
+    "restore_clean": "Restore a clean Roblox install",
+    "restore_confirm": "This removes every mod and FFlag and re-downloads the official client."
+  },
+  "launch": {
+    "stage_checking_update": "Checking the Roblox version...",
+    "stage_mounting_mods": "Mounting appearance packs...",
+    "stage_starting": "Starting the game...",
+    "stage_ready": "Ready",
+    "safe_mode_active": "Shift held - launching a clean, unmodified client"
+  },
+  "picker": {
+    "title": "Choose accounts",
+    "launch_selected": "Launch {{count}} account(s)"
+  },
+  "overlay": {
+    "region": "Server region",
+    "ping": "Estimated ping",
+    "profile": "Profile",
+    "playtime": "Playtime",
+    "account": "Account",
+    "reconnect": "Reconnect",
+    "server_hop": "Server hop",
+    "copy_job_id": "Copy JobId",
+    "interactive": "Interactive",
+    "click_through": "Click-through",
+    "no_session": "No game window detected"
+  },
+  "diagnostics": {
+    "fps_cap_locked": {
+      "title": "Frame rate is capped at 60 FPS or lower",
+      "description": "Roblox's user settings file (GlobalBasicSettings_13.xml) sets FramerateCap to 60 or less, so the client locks the frame rate. The one-click fix raises it to 240 so high-refresh displays can actually be used."
+    },
+    "fps_cap_conflict": {
+      "title": "FramerateCap and the FFlag frame-rate override fight each other",
+      "description": "FramerateCap is still active in the settings file while DFIntTaskSchedulerTargetFps is applied through ClientAppSettings.json. The two override each other and the lower value usually wins. The one-click fix removes FramerateCap and keeps the FFlag target."
+    },
+    "settings_unreadable": {
+      "title": "The Roblox settings file cannot be parsed",
+      "description": "GlobalBasicSettings_13.xml does not look like a valid Roblox settings document (no <Item> nodes). It may be corrupted or rewritten by another tool. This needs a manual fix: back the file up, delete it, and let Roblox regenerate the defaults."
+    }
+  },
+  "errors": {
+    "CONFIG_READ_FAILED": "Could not read the configuration file. Check access to %LocalAppData%\\BoltStrap.",
+    "CONFIG_WRITE_FAILED": "Could not write the configuration file. Check disk space and permissions.",
+    "DPAPI_ENCRYPT_FAILED": "Could not encrypt the account credential for this Windows profile.",
+    "DPAPI_DECRYPT_FAILED": "Could not decrypt the account credential. Please sign in again.",
+    "ACCOUNT_COOKIE_INVALID": "This account session has expired. Please verify it again.",
+    "QUICK_LOGIN_EXPIRED": "The quick login code expired. Generate a new one.",
+    "AUTH_TICKET_FAILED": "Could not obtain an authentication ticket. Try again later.",
+    "ROBLOX_UPDATE_FAILED": "Downloading or unpacking the Roblox client failed. Check your connection.",
+    "HARDLINK_FAILED": "Mounting appearance files failed. A safe fallback was attempted.",
+    "MODPACK_INVALID_FORMAT": "Invalid pack format: manifest.json is missing or the layout is broken.",
+    "FFLAG_NOT_ALLOWLISTED": "That flag is not on the official allowlist and was blocked.",
+    "DIAGNOSTIC_PARSE_FAILED": "Could not parse the Roblox settings file. Try the clean restore.",
+    "PROCESS_LAUNCH_FAILED": "Could not start the Roblox client. Check that the install is complete.",
+    "NETWORK_ERROR": "Network request failed. Check your connection and try again."
+  }
+}

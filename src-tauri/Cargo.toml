@@ -1,0 +1,71 @@
+[package]
+name = "boltstrap"
+version = "0.1.0"
+description = "BoltStrap - a safe, UAC-free, open-source Roblox launcher"
+authors = ["BoltStrap Contributors"]
+edition = "2021"
+rust-version = "1.90"
+license = "MIT"
+repository = "https://github.com/TWJohnJohn20116/BoltStrap"
+default-run = "boltstrap"
+
+[lib]
+name = "boltstrap_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.7.6", features = [] }
+
+[dependencies]
+# --- Tauri v2 core ---------------------------------------------------------
+# Tauri 2.12.x is the newest line that resolves together with the MSRV-1.93
+# compatible dialog plugin (rfd 0.17 -> gtk-sys 0.18).
+# protocol-asset powers the splash media / mod previews (see app.security.assetProtocol).
+tauri = { version = "2.12.7", features = ["tray-icon", "protocol-asset"] }
+tauri-plugin-updater = "2.14.1"
+tauri-plugin-global-shortcut = "2.4.1"
+tauri-plugin-single-instance = "2.5.5"
+# Pinned: tauri-plugin-dialog 2.9+ requires rustc 1.94; the project MSRV is 1.93.
+tauri-plugin-dialog = "=2.8.4"
+# Transitive dependency of tauri-plugin-dialog, pinned for the same MSRV reason.
+tauri-plugin-fs = "=2.7.1"
+
+# --- IPC type bridge (tauri-specta) ---------------------------------------
+# NOTE: during the Specta v2 beta the versions must be pinned with "=",
+# otherwise the exported bindings can silently change shape.
+tauri-specta = { version = "=2.0.0-rc.29", features = ["derive", "typescript"] }
+specta = { version = "=2.0.0-rc.28", features = ["derive", "function", "serde_json"] }
+specta-typescript = "0.0.15"
+
+# --- Serialization ---------------------------------------------------------
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Base64 for the DPAPI ciphertext inside accounts.enc.json.
+base64 = "0.22"
+
+# --- Async runtime / HTTP --------------------------------------------------
+tokio = { version = "1", features = ["sync", "time", "macros", "rt-multi-thread", "fs", "process"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+
+# --- Phase 2-4 support crates (declared now so the lockfile stays stable) --
+zip = { version = "2", default-features = false, features = ["deflate"] }
+notify = "6"
+blake3 = "1"
+winreg = "0.52"
+
+# --- Win32 API (DPAPI / Mutex+Event / ForegroundWindow / GetAsyncKeyState) -
+windows = { version = "0.58", features = [
+    "Win32_Foundation",
+    "Win32_Security_Cryptography",
+    "Win32_System_Threading",
+    "Win32_System_ProcessStatus",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Input_KeyboardAndMouse",
+] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

@@ -1,0 +1,159 @@
+{
+  "nav": {
+    "home": "首页",
+    "accounts": "账号管理",
+    "profiles": "配置文件",
+    "mods": "外观包",
+    "engine": "引擎与诊断",
+    "settings": "外观与设置"
+  },
+  "common": {
+    "save": "保存",
+    "cancel": "取消",
+    "delete": "删除",
+    "confirm": "确认",
+    "refresh": "刷新",
+    "loading": "加载中…",
+    "empty": "暂无数据",
+    "enabled": "已启用",
+    "disabled": "已停用",
+    "search": "搜索",
+    "close": "关闭",
+    "retry": "重试",
+    "copied": "已复制",
+    "apply": "应用",
+    "browse": "浏览"
+  },
+  "home": {
+    "title": "首页",
+    "launch": "启动游戏",
+    "launching": "启动中…",
+    "safe_mode": "安全模式启动",
+    "recent": "最近游玩",
+    "no_recent": "还没有游玩记录，先从 Roblox 网站点击游戏开始吧。",
+    "system_health": "系统状态",
+    "protocol_ok": "roblox-player: 已由 BoltStrap 接管",
+    "protocol_missing": "尚未接管 roblox-player: 协议",
+    "roblox_version": "Roblox 版本",
+    "update_available": "有新版本可更新",
+    "locked_fps": "检测到锁帧设置",
+    "mod_conflicts": "外观包冲突",
+    "accounts": "已保存账号",
+    "job_id": "服务器 JobId",
+    "copy_job_id": "复制 JobId"
+  },
+  "accounts": {
+    "title": "账号管理",
+    "add_account": "添加账号",
+    "webview_login": "打开官方登录窗口",
+    "quick_login": "使用快速登录码",
+    "quick_login_hint": "在官方登录页面输入这组 6 位数字验证码",
+    "code": "验证码",
+    "poll": "检查登录状态",
+    "remove": "移除账号",
+    "last_used": "上次使用",
+    "invalid": "登录状态已过期",
+    "empty": "尚未保存任何账号"
+  },
+  "profiles": {
+    "title": "配置文件",
+    "global": "全局配置",
+    "per_game": "游戏专属配置",
+    "new": "新增配置",
+    "place_id": "游戏 PlaceId",
+    "display_name": "名称",
+    "fflags": "FFlag 参数",
+    "mods": "启用外观包",
+    "delete_confirm": "确定要删除这个游戏专属配置吗？"
+  },
+  "mods": {
+    "title": "外观包",
+    "import": "导入外观包",
+    "export": "导出 .boltpack",
+    "delete": "删除外观包",
+    "priority": "优先级",
+    "conflicts": "冲突文件",
+    "conflict_hint": "数字越小优先级越高，冲突时以优先级高者生效。",
+    "files": "文件数",
+    "empty": "尚未安装任何外观包",
+    "drop_hint": "支持 .boltpack 或 Corestrap 的 Modifications 文件夹"
+  },
+  "engine": {
+    "title": "引擎与诊断",
+    "sync_fflags": "同步 FFlag 白名单",
+    "diagnostics": "执行诊断",
+    "run": "开始扫描",
+    "fix": "一键修复",
+    "fixable": "可自动修复",
+    "not_fixable": "需手动处理",
+    "no_issues": "未检测到问题",
+    "allowlisted": "白名单内",
+    "blocked": "已拦截"
+  },
+  "settings": {
+    "title": "外观与设置",
+    "language": "界面语言",
+    "minimize_to_tray": "关闭窗口时最小化到托盘",
+    "skip_picker": "只有一个账号时跳过选择",
+    "multi_instance": "启用多开",
+    "check_updates": "启动时检查启动器更新",
+    "splash": "启动画面",
+    "overlay": "悬浮窗口",
+    "restore_clean": "一键还原原版 Roblox",
+    "restore_confirm": "这会清除所有外观包与 FFlag，并重新下载官方文件。"
+  },
+  "launch": {
+    "stage_checking_update": "正在检查 Roblox 版本...",
+    "stage_mounting_mods": "正在无损挂载外观包...",
+    "stage_starting": "正在启动游戏...",
+    "stage_ready": "准备完成",
+    "safe_mode_active": "已按住 Shift，以纯净安全模式启动"
+  },
+  "picker": {
+    "title": "选择启动账号",
+    "launch_selected": "启动所选账号 ({{count}})"
+  },
+  "overlay": {
+    "region": "服务器地区",
+    "ping": "预估延迟",
+    "profile": "配置文件",
+    "playtime": "游玩时长",
+    "account": "账号",
+    "reconnect": "重新连接",
+    "server_hop": "换服务器",
+    "copy_job_id": "复制 JobId",
+    "interactive": "交互模式",
+    "click_through": "鼠标穿透",
+    "no_session": "尚未检测到游戏窗口"
+  },
+  "diagnostics": {
+    "fps_cap_locked": {
+      "title": "检测到帧数被锁在 60 FPS 以下",
+      "description": "Roblox 的用户配置文件 GlobalBasicSettings_13.xml 把 FramerateCap 设在 60 或更低，游戏会强制锁帧。一键修复会把它改成 240，让高刷新率显示器真正跑得上去。"
+    },
+    "fps_cap_conflict": {
+      "title": "FramerateCap 与 FFlag 帧数设置互相冲突",
+      "description": "配置文件里的 FramerateCap 仍然生效，同时 FFlag 的 DFIntTaskSchedulerTargetFps 也被应用，两者会互相覆盖，实际帧数往往只剩较低的那个。一键修复会清掉 FramerateCap，只保留 FFlag 的目标帧数。"
+    },
+    "settings_unreadable": {
+      "title": "Roblox 配置文件格式异常，无法解析",
+      "description": "GlobalBasicSettings_13.xml 的内容看起来不是有效的 Roblox 设置文件（找不到 <Item> 节点），可能是文件损坏或被其他工具改坏。此项需要手动处理：先备份该文件，再删除让 Roblox 重新生成一份默认设置。"
+    }
+  },
+  "errors": {
+    "CONFIG_READ_FAILED": "读取配置文件失败，请确认 %LocalAppData%\\BoltStrap 是否可访问。",
+    "CONFIG_WRITE_FAILED": "写入配置文件失败，请确认磁盘空间与文件权限。",
+    "DPAPI_ENCRYPT_FAILED": "无法加密账号凭据，请确认当前用户配置文件正常。",
+    "DPAPI_DECRYPT_FAILED": "无法解密账号凭据，请重新登录该账号。",
+    "ACCOUNT_COOKIE_INVALID": "账号登录状态已过期，请重新验证。",
+    "QUICK_LOGIN_EXPIRED": "快速登录码已过期，请重新生成一组。",
+    "AUTH_TICKET_FAILED": "获取登录票证失败，请稍后重试。",
+    "ROBLOX_UPDATE_FAILED": "下载或解压 Roblox 客户端失败，请检查网络后重试。",
+    "HARDLINK_FAILED": "挂载外观文件失败，已尝试安全回退。",
+    "MODPACK_INVALID_FORMAT": "外观包格式不正确，缺少 manifest.json 或文件结构异常。",
+    "FFLAG_NOT_ALLOWLISTED": "此参数不在官方白名单内，已自动拦截。",
+    "DIAGNOSTIC_PARSE_FAILED": "解析 Roblox 设置文件失败，请尝试一键还原。",
+    "PROCESS_LAUNCH_FAILED": "启动 Roblox 客户端失败，请确认安装是否完整。",
+    "NETWORK_ERROR": "网络连接失败，请检查网络或稍后重试。"
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "nav": {
+    "home": "首頁",
+    "accounts": "帳號管理",
+    "profiles": "設定檔",
+    "mods": "外觀套件",
+    "engine": "引擎與診斷",
+    "settings": "外觀與設定"
+  },
+  "common": {
+    "save": "儲存",
+    "cancel": "取消",
+    "delete": "刪除",
+    "confirm": "確認",
+    "refresh": "重新整理",
+    "loading": "載入中…",
+    "empty": "目前沒有資料",
+    "enabled": "已啟用",
+    "disabled": "已停用",
+    "search": "搜尋",
+    "close": "關閉",
+    "retry": "重試",
+    "copied": "已複製",
+    "apply": "套用",
+    "browse": "瀏覽"
+  },
+  "home": {
+    "title": "首頁",
+    "launch": "啟動遊戲",
+    "launching": "啟動中…",
+    "safe_mode": "安全模式啟動",
+    "recent": "最近遊玩",
+    "no_recent": "還沒有遊玩紀錄，先從 Roblox 網站點擊遊戲開始吧。",
+    "system_health": "系統狀態",
+    "protocol_ok": "roblox-player: 已由 BoltStrap 接管",
+    "protocol_missing": "尚未接管 roblox-player: 協定",
+    "roblox_version": "Roblox 版本",
+    "update_available": "有新版本可更新",
+    "locked_fps": "偵測到鎖幀設定",
+    "mod_conflicts": "外觀套件衝突",
+    "accounts": "已儲存帳號",
+    "job_id": "伺服器 JobId",
+    "copy_job_id": "複製 JobId"
+  },
+  "accounts": {
+    "title": "帳號管理",
+    "add_account": "新增帳號",
+    "webview_login": "開啟官方登入視窗",
+    "quick_login": "使用快速登入碼",
+    "quick_login_hint": "在官方登入頁面輸入這組 6 位數代碼",
+    "code": "驗證碼",
+    "poll": "檢查登入狀態",
+    "remove": "移除帳號",
+    "last_used": "上次使用",
+    "invalid": "登入狀態已過期",
+    "empty": "尚未儲存任何帳號"
+  },
+  "profiles": {
+    "title": "設定檔",
+    "global": "全域設定檔",
+    "per_game": "遊戲專屬設定",
+    "new": "新增設定檔",
+    "place_id": "遊戲 PlaceId",
+    "display_name": "名稱",
+    "fflags": "FFlag 參數",
+    "mods": "啟用套件",
+    "delete_confirm": "確定要刪除這個遊戲專屬設定嗎？"
+  },
+  "mods": {
+    "title": "外觀套件",
+    "import": "匯入套件",
+    "export": "匯出 .boltpack",
+    "delete": "刪除套件",
+    "priority": "優先權",
+    "conflicts": "衝突檔案",
+    "conflict_hint": "數字越小優先權越高，衝突時以優先權高者生效。",
+    "files": "檔案數",
+    "empty": "尚未安裝任何外觀套件",
+    "drop_hint": "支援 .boltpack 或 Corestrap 的 Modifications 資料夾"
+  },
+  "engine": {
+    "title": "引擎與診斷",
+    "sync_fflags": "同步 FFlag 白名單",
+    "diagnostics": "執行診斷",
+    "run": "開始掃描",
+    "fix": "一鍵修復",
+    "fixable": "可自動修復",
+    "not_fixable": "需手動處理",
+    "no_issues": "沒有偵測到問題",
+    "allowlisted": "白名單內",
+    "blocked": "已阻擋"
+  },
+  "settings": {
+    "title": "外觀與設定",
+    "language": "介面語言",
+    "minimize_to_tray": "關閉視窗時縮到系統列",
+    "skip_picker": "只有一個帳號時略過選單",
+    "multi_instance": "啟用多開",
+    "check_updates": "啟動時檢查啟動器更新",
+    "splash": "啟動畫面",
+    "overlay": "懸浮視窗",
+    "restore_clean": "一鍵還原原版 Roblox",
+    "restore_confirm": "這會清除所有外觀套件與 FFlag，並重新下載官方檔案。"
+  },
+  "launch": {
+    "stage_checking_update": "正在檢查 Roblox 版本...",
+    "stage_mounting_mods": "正在無損掛載外觀套件...",
+    "stage_starting": "正在啟動遊戲...",
+    "stage_ready": "準備完成",
+    "safe_mode_active": "已按住 Shift，以純淨安全模式啟動"
+  },
+  "picker": {
+    "title": "選擇啟動帳號",
+    "launch_selected": "啟動所選帳號 ({{count}})"
+  },
+  "overlay": {
+    "region": "伺服器地區",
+    "ping": "預估延遲",
+    "profile": "設定檔",
+    "playtime": "遊玩時間",
+    "account": "帳號",
+    "reconnect": "重新連線",
+    "server_hop": "換伺服器",
+    "copy_job_id": "複製 JobId",
+    "interactive": "互動模式",
+    "click_through": "滑鼠穿透",
+    "no_session": "尚未偵測到遊戲視窗"
+  },
+  "diagnostics": {
+    "fps_cap_locked": {
+      "title": "偵測到幀數被鎖在 60 FPS 以下",
+      "description": "Roblox 的使用者設定檔 GlobalBasicSettings_13.xml 把 FramerateCap 設在 60 或更低，遊戲會強制鎖幀。一鍵修復會把它改成 240，讓高刷新率螢幕真的跑得上去。"
+    },
+    "fps_cap_conflict": {
+      "title": "FramerateCap 與 FFlag 幀數設定互相衝突",
+      "description": "設定檔裡的 FramerateCap 仍然生效，同時 FFlag 的 DFIntTaskSchedulerTargetFps 也被套用，兩者會互相覆蓋，實際幀數往往只剩較低的那個。一鍵修復會清掉 FramerateCap，只留 FFlag 的目標幀數。"
+    },
+    "settings_unreadable": {
+      "title": "Roblox 設定檔格式異常，無法解析",
+      "description": "GlobalBasicSettings_13.xml 的內容看起來不是有效的 Roblox 設定文件（找不到 <Item> 節點），可能是檔案損毀或被其他工具改壞。這項需要手動處理：先備份該檔案，再刪除讓 Roblox 重新產生一份預設設定。"
+    }
+  },
+  "errors": {
+    "CONFIG_READ_FAILED": "讀取設定檔失敗，請確認 %LocalAppData%\\BoltStrap 是否可存取。",
+    "CONFIG_WRITE_FAILED": "寫入設定檔失敗，請確認磁碟空間與檔案權限。",
+    "DPAPI_ENCRYPT_FAILED": "無法加密帳號憑證，請確認目前使用者設定檔正常。",
+    "DPAPI_DECRYPT_FAILED": "無法解密帳號憑證，請重新登入該帳號。",
+    "ACCOUNT_COOKIE_INVALID": "帳號登入狀態已過期，請重新驗證。",
+    "QUICK_LOGIN_EXPIRED": "快速登入碼已過期，請重新產生一組。",
+    "AUTH_TICKET_FAILED": "取得登入票證失敗，請稍後再試。",
+    "ROBLOX_UPDATE_FAILED": "下載或解壓 Roblox 用戶端失敗，請檢查網路後重試。",
+    "HARDLINK_FAILED": "掛載外觀檔案失敗，已嘗試安全回退。",
+    "MODPACK_INVALID_FORMAT": "套件格式不正確，缺少 manifest.json 或檔案結構異常。",
+    "FFLAG_NOT_ALLOWLISTED": "此參數不在官方白名單內，已自動阻擋套用。",
+    "DIAGNOSTIC_PARSE_FAILED": "解析 Roblox 設定檔失敗，請嘗試一鍵還原。",
+    "PROCESS_LAUNCH_FAILED": "啟動 Roblox 用戶端失敗，請確認安裝是否完整。",
+    "NETWORK_ERROR": "網路連線失敗，請檢查網路或稍後再試。"
+  }
+}
