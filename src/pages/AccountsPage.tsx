@@ -1,5 +1,4 @@
 import {
-  CheckCircle2,
   Clock,
   Copy,
   Globe,
@@ -8,6 +7,7 @@ import {
   ShieldAlert,
   Trash2,
   UserPlus,
+  X,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -37,6 +37,7 @@ export default function AccountsPage() {
   const [loading, setLoading] = useState(true);
   const [webviewLoading, setWebviewLoading] = useState(false);
 
+  const [showQuickModal, setShowQuickModal] = useState(false);
   const [quickSession, setQuickSession] = useState<QuickLoginSession | null>(null);
   const [startingQuick, setStartingQuick] = useState(false);
   const [pollingQuick, setPollingQuick] = useState(false);
@@ -88,6 +89,7 @@ export default function AccountsPage() {
   };
 
   const handleStartQuickLogin = async () => {
+    setShowQuickModal(true);
     setStartingQuick(true);
     try {
       const session = await ipc.startQuickLogin();
@@ -95,6 +97,9 @@ export default function AccountsPage() {
       setNowMs(Date.now());
     } catch (err) {
       showAppError(err);
+      if (!quickSession) {
+        setShowQuickModal(false);
+      }
     } finally {
       setStartingQuick(false);
     }
@@ -112,6 +117,7 @@ export default function AccountsPage() {
       );
       if (account) {
         setQuickSession(null);
+        setShowQuickModal(false);
         success(`${account.displayName} (@${account.username})`);
         await loadAccounts();
       } else {
@@ -147,94 +153,192 @@ export default function AccountsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-100">
-          {t("accounts.title")}
-        </h1>
-        <button
-          type="button"
-          onClick={() => void loadAccounts()}
-          disabled={loading}
-          className="inline-flex items-center gap-2 rounded-lg border border-bolt-border bg-bolt-card px-3 py-1.5 text-xs font-medium text-zinc-300 transition-colors hover:border-zinc-600 hover:text-zinc-100 disabled:opacity-50"
-        >
-          <RefreshCw className={`size-3.5 ${loading ? "animate-spin" : ""}`} />
-          {t("common.refresh")}
-        </button>
-      </header>
-
-      {/* Add Account Dual-Mode Section */}
-      <section className="rounded-2xl border border-bolt-border bg-bolt-card p-5">
-        <div className="mb-4 flex items-center gap-2">
-          <UserPlus className="size-4 text-bolt-accent" />
-          <h2 className="text-sm font-semibold text-zinc-200">
-            {t("accounts.add_account")}
-          </h2>
+    <div className="space-y-6 pb-6">
+      {/* Unified Header with Dual-Mode Add Actions */}
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">
+            {t("accounts.title")}
+          </h1>
+          <p className="mt-1 text-xs text-zinc-400">
+            {t("home.accounts")}: {accounts.length}
+          </p>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2">
-          {/* WebView Login */}
-          <div className="flex flex-col justify-between rounded-xl border border-bolt-border bg-bolt-surface p-4">
-            <div className="flex items-start gap-3">
-              <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-bolt-accent/15 text-bolt-accent">
-                <Globe className="size-5" />
-              </div>
-              <div>
-                <h3 className="text-sm font-semibold text-zinc-100">
-                  {t("accounts.webview_login")}
-                </h3>
-                <p className="mt-1 text-xs text-zinc-400">
-                  WebView · DPAPI
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              disabled={webviewLoading}
-              onClick={() => void handleWebviewLogin()}
-              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-bolt-accent px-4 py-2.5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-bolt-accent-hover disabled:opacity-50"
-            >
-              {webviewLoading ? (
-                <RefreshCw className="size-4 animate-spin" />
-              ) : (
-                <Globe className="size-4" />
-              )}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            disabled={webviewLoading}
+            onClick={() => void handleWebviewLogin()}
+            className="inline-flex items-center gap-2 rounded-xl bg-bolt-accent px-4 py-2 text-xs font-semibold text-zinc-950 shadow-sm shadow-bolt-accent/20 transition-all hover:bg-bolt-accent-hover active:scale-[0.98] disabled:opacity-50"
+          >
+            {webviewLoading ? (
+              <RefreshCw className="size-3.5 animate-spin" />
+            ) : (
+              <Globe className="size-3.5" />
+            )}
+            <span>
               {webviewLoading ? t("common.loading") : t("accounts.webview_login")}
-            </button>
-          </div>
+            </span>
+          </button>
 
-          {/* Quick Login 6-digit Code */}
-          <div className="flex flex-col justify-between rounded-xl border border-bolt-border bg-bolt-surface p-4">
-            <div className="flex items-start gap-3">
-              <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-bolt-accent/15 text-bolt-accent">
-                <KeyRound className="size-5" />
+          <button
+            type="button"
+            disabled={startingQuick}
+            onClick={() => void handleStartQuickLogin()}
+            className="inline-flex items-center gap-2 rounded-xl bg-bolt-card px-4 py-2 text-xs font-medium text-zinc-200 ring-1 ring-white/[0.08] transition-all hover:bg-bolt-card-hover hover:text-zinc-50 active:scale-[0.98] disabled:opacity-50"
+          >
+            <KeyRound className="size-3.5 text-bolt-accent" />
+            <span>{t("accounts.quick_login")}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void loadAccounts()}
+            disabled={loading}
+            title={t("common.refresh")}
+            aria-label={t("common.refresh")}
+            className="rounded-xl bg-bolt-card p-2 text-zinc-400 ring-1 ring-white/[0.07] transition-colors hover:bg-bolt-card-hover hover:text-zinc-100 disabled:opacity-45"
+          >
+            <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />
+          </button>
+        </div>
+      </header>
+
+      {/* Stored Accounts Horizontal Grid */}
+      {accounts.length === 0 ? (
+        <div className="flex flex-col items-center justify-center rounded-2xl bg-bolt-surface/70 px-6 py-16 text-center ring-1 ring-white/[0.06]">
+          <span className="grid size-12 place-items-center rounded-2xl bg-bolt-card text-bolt-accent ring-1 ring-white/[0.07]">
+            <UserPlus className="size-5" />
+          </span>
+          <p className="mt-4 text-sm font-medium text-zinc-300">
+            {t("accounts.empty")}
+          </p>
+          <p className="mt-1 text-xs text-zinc-500">
+            {t("accounts.add_account")} · DPAPI
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {accounts.map((acc) => (
+            <article
+              key={acc.userId}
+              className="group flex items-center gap-4 rounded-2xl bg-bolt-card p-4 ring-1 ring-white/[0.06] transition-all duration-150 hover:bg-bolt-card-hover hover:ring-white/[0.11]"
+            >
+              {/* Avatar with Status Glow Dot */}
+              <div className="relative shrink-0">
+                {acc.avatarUrl ? (
+                  <img
+                    src={acc.avatarUrl}
+                    alt={acc.displayName}
+                    className="size-13 rounded-full object-cover ring-1 ring-white/[0.08]"
+                  />
+                ) : (
+                  <div className="grid size-13 place-items-center rounded-full bg-bolt-surface text-sm font-bold text-bolt-accent ring-1 ring-white/[0.08]">
+                    {acc.displayName.slice(0, 2).toUpperCase()}
+                  </div>
+                )}
+                <span
+                  title={acc.isValid ? t("common.enabled") : t("accounts.invalid")}
+                  className={`absolute right-0 bottom-0 size-3.5 rounded-full ring-2 ring-bolt-card ${
+                    acc.isValid
+                      ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]"
+                      : "bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.75)]"
+                  }`}
+                />
               </div>
+
+              {/* Account Metadata */}
               <div className="min-w-0 flex-1">
-                <h3 className="text-sm font-semibold text-zinc-100">
-                  {t("accounts.quick_login")}
-                </h3>
-                <p className="mt-1 text-xs text-zinc-400">
-                  {t("accounts.quick_login_hint")}
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="truncate text-sm font-semibold text-zinc-100">
+                    {acc.displayName}
+                  </h2>
+                  {!acc.isValid ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/15 px-2 py-0.5 text-[11px] font-medium text-rose-300">
+                      <ShieldAlert className="size-3" />
+                      {t("accounts.invalid")}
+                    </span>
+                  ) : null}
+                </div>
+                <p className="truncate text-xs text-zinc-400">@{acc.username}</p>
+                <p className="mt-1.5 flex items-center gap-1 text-[11px] text-zinc-500">
+                  <Clock className="size-3 shrink-0" />
+                  <span className="truncate">
+                    {t("accounts.last_used")}: {formatTimestamp(acc.lastUsedTs)}
+                  </span>
                 </p>
               </div>
+
+              {/* Hover Action Button */}
+              <button
+                type="button"
+                disabled={removingId === acc.userId}
+                onClick={() => void handleRemove(acc.userId)}
+                title={t("accounts.remove")}
+                aria-label={t("accounts.remove")}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white/[0.04] px-3 py-2 text-xs font-medium text-zinc-400 opacity-75 transition-all hover:bg-rose-500/15 hover:text-rose-300 focus-visible:opacity-100 group-hover:opacity-100 sm:opacity-0 disabled:opacity-40"
+              >
+                <Trash2 className="size-3.5" />
+                <span className="hidden sm:inline">{t("common.delete")}</span>
+              </button>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {/* Quick Login 6-Digit Code Modal */}
+      {showQuickModal ? (
+        <div className="fixed inset-0 z-40 grid place-items-center bg-black/70 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl bg-bolt-card p-6 ring-1 ring-white/[0.1] shadow-2xl">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-bolt-accent/15 text-bolt-accent">
+                  <KeyRound className="size-5" />
+                </span>
+                <div>
+                  <h2 className="text-base font-semibold text-zinc-100">
+                    {t("accounts.quick_login")}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-zinc-400">
+                    {t("accounts.quick_login_hint")}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowQuickModal(false)}
+                aria-label={t("common.close")}
+                className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-zinc-100"
+              >
+                <X className="size-4" />
+              </button>
             </div>
 
-            {quickSession ? (
-              <div className="mt-4 space-y-3">
-                <div className="flex items-center justify-between rounded-xl border border-bolt-border bg-bolt-bg px-4 py-3">
+            {startingQuick && !quickSession ? (
+              <div className="my-8 flex items-center justify-center gap-2 text-xs text-zinc-400">
+                <RefreshCw className="size-4 animate-spin text-bolt-accent" />
+                <span>{t("common.loading")}</span>
+              </div>
+            ) : quickSession ? (
+              <div className="mt-5 space-y-4">
+                <div className="flex items-center justify-between rounded-2xl bg-bolt-bg/80 px-5 py-4 ring-1 ring-white/[0.06]">
                   <div>
-                    <p className="text-[11px] text-zinc-500">{t("accounts.code")}</p>
-                    <p className="font-mono text-2xl font-bold tracking-[0.25em] text-bolt-accent">
+                    <p className="text-[11px] font-medium text-zinc-500">
+                      {t("accounts.code")}
+                    </p>
+                    <p className="mt-0.5 font-mono text-3xl font-bold tracking-[0.28em] text-bolt-accent">
                       {quickSession.code}
                     </p>
                   </div>
+
                   <div className="flex items-center gap-2">
                     <span
-                      className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 font-mono text-xs ${
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-xs ${
                         quickExpired
-                          ? "border-rose-500/40 bg-rose-500/10 text-rose-300"
-                          : "border-bolt-border bg-bolt-surface text-zinc-300"
+                          ? "bg-rose-500/15 text-rose-300"
+                          : "bg-white/[0.06] text-zinc-300"
                       }`}
                     >
                       <Clock className="size-3" />
@@ -244,9 +348,9 @@ export default function AccountsPage() {
                       type="button"
                       onClick={() => void handleCopyCode(quickSession.code)}
                       aria-label={t("common.copied")}
-                      className="rounded-lg border border-bolt-border bg-bolt-card p-2 text-zinc-300 transition-colors hover:text-bolt-accent"
+                      className="rounded-xl bg-white/[0.06] p-2.5 text-zinc-300 transition-colors hover:bg-white/[0.12] hover:text-bolt-accent"
                     >
-                      <Copy className="size-3.5" />
+                      <Copy className="size-4" />
                     </button>
                   </div>
                 </div>
@@ -257,114 +361,32 @@ export default function AccountsPage() {
                   </p>
                 ) : null}
 
-                <div className="flex gap-2">
+                <div className="flex items-center gap-2.5 pt-1">
                   <button
                     type="button"
                     disabled={pollingQuick || quickExpired}
                     onClick={() => void handlePollQuickLogin()}
-                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-bolt-accent px-3 py-2 text-xs font-semibold text-zinc-950 transition-colors hover:bg-bolt-accent-hover disabled:opacity-50"
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-bolt-accent px-4 py-2.5 text-xs font-semibold text-zinc-950 transition-all hover:bg-bolt-accent-hover active:scale-[0.98] disabled:opacity-45"
                   >
-                    <RefreshCw className={`size-3.5 ${pollingQuick ? "animate-spin" : ""}`} />
+                    <RefreshCw
+                      className={`size-3.5 ${pollingQuick ? "animate-spin" : ""}`}
+                    />
                     {t("accounts.poll")}
                   </button>
                   <button
                     type="button"
                     disabled={startingQuick}
                     onClick={() => void handleStartQuickLogin()}
-                    className="rounded-xl border border-bolt-border bg-bolt-card px-3 py-2 text-xs font-medium text-zinc-300 transition-colors hover:border-zinc-600 hover:text-zinc-100"
+                    className="rounded-xl bg-white/[0.06] px-4 py-2.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-white/[0.1] hover:text-zinc-50"
                   >
                     {t("common.retry")}
                   </button>
                 </div>
               </div>
-            ) : (
-              <button
-                type="button"
-                disabled={startingQuick}
-                onClick={() => void handleStartQuickLogin()}
-                className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-bolt-border bg-bolt-card px-4 py-2.5 text-sm font-medium text-zinc-200 transition-colors hover:border-bolt-accent/60 hover:text-bolt-accent disabled:opacity-50"
-              >
-                {startingQuick ? (
-                  <RefreshCw className="size-4 animate-spin" />
-                ) : (
-                  <KeyRound className="size-4" />
-                )}
-                {startingQuick ? t("common.loading") : t("accounts.quick_login")}
-              </button>
-            )}
+            ) : null}
           </div>
         </div>
-      </section>
-
-      {/* Stored Accounts List */}
-      <section className="rounded-2xl border border-bolt-border bg-bolt-card p-5">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-zinc-200">
-            {t("home.accounts")} ({accounts.length})
-          </h2>
-        </div>
-
-        {accounts.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-bolt-border bg-bolt-surface/50 px-5 py-10 text-center text-sm text-zinc-400">
-            {t("accounts.empty")}
-          </div>
-        ) : (
-          <div className="grid gap-3 md:grid-cols-2">
-            {accounts.map((acc) => (
-              <article
-                key={acc.userId}
-                className="flex items-center gap-4 rounded-xl border border-bolt-border bg-bolt-surface p-4"
-              >
-                {acc.avatarUrl ? (
-                  <img
-                    src={acc.avatarUrl}
-                    alt={acc.displayName}
-                    className="size-12 shrink-0 rounded-full border border-bolt-border object-cover"
-                  />
-                ) : (
-                  <div className="grid size-12 shrink-0 place-items-center rounded-full border border-bolt-border bg-bolt-card text-sm font-bold text-bolt-accent">
-                    {acc.displayName.slice(0, 2).toUpperCase()}
-                  </div>
-                )}
-
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="truncate text-sm font-semibold text-zinc-100">
-                      {acc.displayName}
-                    </h3>
-                    {acc.isValid ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
-                        <CheckCircle2 className="size-3" />
-                        {t("common.enabled")}
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[11px] font-medium text-rose-300">
-                        <ShieldAlert className="size-3" />
-                        {t("accounts.invalid")}
-                      </span>
-                    )}
-                  </div>
-                  <p className="truncate text-xs text-zinc-400">@{acc.username}</p>
-                  <p className="mt-1 text-[11px] text-zinc-500">
-                    {t("accounts.last_used")}: {formatTimestamp(acc.lastUsedTs)}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  disabled={removingId === acc.userId}
-                  onClick={() => void handleRemove(acc.userId)}
-                  title={t("accounts.remove")}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-bolt-border bg-bolt-card px-2.5 py-1.5 text-xs text-zinc-400 transition-colors hover:border-rose-500/50 hover:text-rose-300 disabled:opacity-50"
-                >
-                  <Trash2 className="size-3.5" />
-                  <span className="hidden sm:inline">{t("accounts.remove")}</span>
-                </button>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
+      ) : null}
     </div>
   );
 }

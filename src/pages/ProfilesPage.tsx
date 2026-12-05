@@ -14,6 +14,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useToast } from "@/components/ToastProvider";
+import { ToggleSwitch } from "@/components/ToggleSwitch";
 import {
   ipc,
   type FFlagDefinition,
@@ -281,90 +282,99 @@ export default function ProfilesPage() {
   const fflagEntries = draft ? Object.entries(draft.fflags) : [];
 
   return (
-    <div className="space-y-6">
-      <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-100">
+    <div className="space-y-6 pb-6">
+      <header className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">
           {t("profiles.title")}
         </h1>
         <button
           type="button"
           onClick={() => void loadData()}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-lg border border-bolt-border bg-bolt-card px-3 py-1.5 text-xs font-medium text-zinc-300 transition-colors hover:border-zinc-600 hover:text-zinc-100 disabled:opacity-50"
+          title={t("common.refresh")}
+          aria-label={t("common.refresh")}
+          className="inline-flex items-center gap-2 rounded-xl bg-bolt-card px-3 py-2 text-xs font-medium text-zinc-300 ring-1 ring-white/[0.07] transition-colors hover:bg-bolt-card-hover hover:text-zinc-100 disabled:opacity-45"
         >
           <RefreshCw className={`size-3.5 ${loading ? "animate-spin" : ""}`} />
-          {t("common.refresh")}
+          <span>{t("common.refresh")}</span>
         </button>
       </header>
 
-      <div className="grid gap-5 lg:grid-cols-[260px_1fr]">
-        {/* Left Profile Selector */}
-        <aside className="flex flex-col gap-4 rounded-2xl border border-bolt-border bg-bolt-card p-4">
-          {/* Global */}
-          <div>
-            <p className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+      <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
+        {/* Left Frameless Capsule List */}
+        <aside className="flex flex-col gap-5">
+          {/* Global Profile */}
+          <div className="space-y-1.5">
+            <p className="px-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
               {t("profiles.global")}
             </p>
             {globalProfile ? (
               <button
                 type="button"
                 onClick={() => setSelectedKey(GLOBAL_KEY)}
-                className={`flex w-full items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-sm transition-colors ${
+                className={`relative flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition-all ${
                   selectedKey === GLOBAL_KEY
-                    ? "border-bolt-accent/70 bg-bolt-accent/10 text-bolt-accent"
-                    : "border-transparent bg-bolt-surface text-zinc-300 hover:border-bolt-border hover:text-zinc-100"
+                    ? "bg-white/[0.08] text-zinc-50 shadow-sm shadow-black/20"
+                    : "text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-100"
                 }`}
               >
-                <Globe className="size-4 shrink-0" />
-                <span className="truncate font-medium">{t("profiles.global")}</span>
+                {selectedKey === GLOBAL_KEY ? (
+                  <span className="absolute top-2 bottom-2 left-0 w-[3px] rounded-r-full bg-bolt-accent shadow-[0_0_8px_rgba(245,158,11,0.7)]" />
+                ) : null}
+                <Globe
+                  className={`size-4 shrink-0 ${
+                    selectedKey === GLOBAL_KEY ? "text-bolt-accent" : "text-zinc-500"
+                  }`}
+                />
+                <span className="truncate">{t("profiles.global")}</span>
               </button>
             ) : null}
           </div>
 
           {/* Per-Game Profiles */}
-          <div className="flex flex-1 flex-col">
-            <div className="mb-2 flex items-center justify-between px-1">
+          <div className="flex flex-1 flex-col space-y-2">
+            <div className="flex items-center justify-between px-2">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
                 {t("profiles.per_game")}
               </p>
               <button
                 type="button"
                 onClick={() => setShowNewForm((prev) => !prev)}
-                className="inline-flex items-center gap-1 rounded-md border border-bolt-border bg-bolt-surface px-2 py-0.5 text-[11px] font-medium text-zinc-300 transition-colors hover:border-bolt-accent/60 hover:text-bolt-accent"
+                className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-zinc-300 transition-colors hover:bg-bolt-accent/15 hover:text-bolt-accent"
               >
                 <Plus className="size-3" />
-                {t("profiles.new")}
+                <span>{t("profiles.new")}</span>
               </button>
             </div>
 
             {showNewForm ? (
-              <div className="mb-3 space-y-2 rounded-xl border border-bolt-border bg-bolt-surface p-3">
+              <div className="space-y-2 rounded-2xl bg-bolt-card p-3 ring-1 ring-white/[0.07]">
                 <input
                   type="text"
                   value={newPlaceId}
                   onChange={(e) => setNewPlaceId(e.target.value)}
                   placeholder={t("profiles.place_id")}
-                  className="w-full rounded-lg border border-bolt-border bg-bolt-bg px-2.5 py-1.5 font-mono text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-bolt-accent focus:outline-none"
+                  className="w-full rounded-xl bg-bolt-bg/80 px-3 py-2 font-mono text-xs text-zinc-100 ring-1 ring-white/[0.07] placeholder:text-zinc-500 focus:ring-bolt-accent/60 focus:outline-none"
                 />
                 <input
                   type="text"
                   value={newDisplayName}
                   onChange={(e) => setNewDisplayName(e.target.value)}
                   placeholder={t("profiles.display_name")}
-                  className="w-full rounded-lg border border-bolt-border bg-bolt-bg px-2.5 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-bolt-accent focus:outline-none"
+                  className="w-full rounded-xl bg-bolt-bg/80 px-3 py-2 text-xs text-zinc-100 ring-1 ring-white/[0.07] placeholder:text-zinc-500 focus:ring-bolt-accent/60 focus:outline-none"
                 />
-                <div className="flex gap-1.5">
+                <div className="flex gap-1.5 pt-0.5">
                   <button
                     type="button"
                     onClick={() => void handleCreateProfile()}
-                    className="flex-1 rounded-lg bg-bolt-accent px-2.5 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-bolt-accent-hover"
+                    className="flex-1 rounded-xl bg-bolt-accent px-3 py-1.5 text-xs font-semibold text-zinc-950 transition-colors hover:bg-bolt-accent-hover"
                   >
                     {t("common.confirm")}
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowNewForm(false)}
-                    className="rounded-lg border border-bolt-border px-2.5 py-1.5 text-xs text-zinc-400 hover:text-zinc-200"
+                    className="rounded-xl bg-white/[0.05] px-3 py-1.5 text-xs text-zinc-400 transition-colors hover:bg-white/[0.09] hover:text-zinc-200"
                   >
                     {t("common.cancel")}
                   </button>
@@ -372,9 +382,9 @@ export default function ProfilesPage() {
               </div>
             ) : null}
 
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               {gameProfiles.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-bolt-border px-3 py-4 text-center text-xs text-zinc-500">
+                <p className="rounded-xl bg-bolt-surface/50 px-3 py-5 text-center text-xs text-zinc-500">
                   {t("common.empty")}
                 </p>
               ) : (
@@ -384,18 +394,26 @@ export default function ProfilesPage() {
                   return (
                     <div
                       key={key}
-                      className={`group flex items-center gap-2 rounded-xl border px-3 py-2 transition-colors ${
+                      className={`group relative flex items-center gap-2 rounded-xl px-3 py-2 transition-all ${
                         active
-                          ? "border-bolt-accent/70 bg-bolt-accent/10 text-bolt-accent"
-                          : "border-transparent bg-bolt-surface text-zinc-300 hover:border-bolt-border hover:text-zinc-100"
+                          ? "bg-white/[0.08] text-zinc-50 shadow-sm shadow-black/20"
+                          : "text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-100"
                       }`}
                     >
+                      {active ? (
+                        <span className="absolute top-2 bottom-2 left-0 w-[3px] rounded-r-full bg-bolt-accent shadow-[0_0_8px_rgba(245,158,11,0.7)]" />
+                      ) : null}
+
                       <button
                         type="button"
                         onClick={() => setSelectedKey(key)}
-                        className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                        className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
                       >
-                        <Gamepad2 className="size-4 shrink-0" />
+                        <Gamepad2
+                          className={`size-4 shrink-0 ${
+                            active ? "text-bolt-accent" : "text-zinc-500"
+                          }`}
+                        />
                         <div className="min-w-0">
                           <p className="truncate text-xs font-medium">
                             {profile.displayName}
@@ -411,7 +429,7 @@ export default function ProfilesPage() {
                           type="button"
                           onClick={() => setConfirmDeletePlaceId(profile.placeId)}
                           aria-label={t("common.delete")}
-                          className="rounded-md p-1 text-zinc-500 opacity-70 transition-colors hover:bg-bolt-card hover:text-rose-400 group-hover:opacity-100"
+                          className="rounded-lg p-1 text-zinc-500 opacity-0 transition-all hover:bg-rose-500/15 hover:text-rose-300 focus-visible:opacity-100 group-hover:opacity-100"
                         >
                           <Trash2 className="size-3.5" />
                         </button>
@@ -424,22 +442,22 @@ export default function ProfilesPage() {
           </div>
         </aside>
 
-        {/* Right Profile Editor */}
-        <section className="space-y-5 rounded-2xl border border-bolt-border bg-bolt-card p-5">
+        {/* Right Profile Editor Surface */}
+        <section className="rounded-2xl bg-bolt-card p-6 ring-1 ring-white/[0.06]">
           {!draft ? (
-            <p className="py-12 text-center text-sm text-zinc-500">
+            <p className="py-14 text-center text-sm text-zinc-500">
               {t("common.loading")}
             </p>
           ) : (
-            <>
+            <div className="space-y-6">
               {/* Profile Header */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-bolt-border pb-4">
-                <div className="flex min-w-0 flex-1 items-center gap-3">
-                  <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-bolt-accent/15 text-bolt-accent">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-bolt-border pb-5">
+                <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                  <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-bolt-accent/15 text-bolt-accent">
                     {draft.placeId === null ? (
-                      <Globe className="size-4" />
+                      <Globe className="size-5" />
                     ) : (
-                      <SlidersHorizontal className="size-4" />
+                      <SlidersHorizontal className="size-5" />
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
@@ -450,9 +468,9 @@ export default function ProfilesPage() {
                         setDraft({ ...draft, displayName: e.target.value })
                       }
                       aria-label={t("profiles.display_name")}
-                      className="w-full max-w-xs rounded-lg border border-bolt-border bg-bolt-surface px-2.5 py-1 text-sm font-semibold text-zinc-100 focus:border-bolt-accent focus:outline-none"
+                      className="w-full max-w-xs rounded-lg bg-bolt-surface/80 px-3 py-1.5 text-sm font-semibold text-zinc-100 ring-1 ring-white/[0.07] transition-colors focus:ring-bolt-accent/60 focus:outline-none"
                     />
-                    <p className="mt-0.5 font-mono text-xs text-zinc-500">
+                    <p className="mt-1 font-mono text-xs text-zinc-500">
                       {draft.placeId === null
                         ? t("profiles.global")
                         : `${t("profiles.place_id")}: ${draft.placeId}`}
@@ -464,74 +482,82 @@ export default function ProfilesPage() {
                   type="button"
                   disabled={saving}
                   onClick={() => void handleSave()}
-                  className="inline-flex items-center gap-2 rounded-xl bg-bolt-accent px-4 py-2 text-sm font-semibold text-zinc-950 transition-colors hover:bg-bolt-accent-hover disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-xl bg-bolt-accent px-4 py-2 text-xs font-semibold text-zinc-950 shadow-sm shadow-bolt-accent/20 transition-all hover:bg-bolt-accent-hover active:scale-[0.98] disabled:opacity-45"
                 >
-                  <Save className="size-4" />
-                  {t("common.save")}
+                  <Save className="size-3.5" />
+                  <span>{saving ? t("common.loading") : t("common.save")}</span>
                 </button>
               </div>
 
               {/* FFlags Section */}
-              <div className="space-y-3">
-                <h2 className="text-sm font-semibold text-zinc-200">
-                  {t("profiles.fflags")} ({fflagEntries.length})
-                </h2>
-
-                {/* Pick from allowlist */}
-                <div className="flex flex-wrap gap-2">
-                  <select
-                    value={selectedAllowlistFlag}
-                    onChange={(e) => setSelectedAllowlistFlag(e.target.value)}
-                    className="min-w-[220px] flex-1 rounded-xl border border-bolt-border bg-bolt-surface px-3 py-2 text-xs text-zinc-200 focus:border-bolt-accent focus:outline-none"
-                  >
-                    <option value="">{t("engine.allowlisted")}...</option>
-                    {allowlist.map((def) => (
-                      <option key={def.name} value={def.name}>
-                        {def.name} ({def.category})
-                      </option>
-                    ))}
-                  </select>
-                  <button
-                    type="button"
-                    disabled={!selectedAllowlistFlag}
-                    onClick={handleAddFromAllowlist}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-bolt-border bg-bolt-surface px-3.5 py-2 text-xs font-medium text-zinc-200 transition-colors hover:border-bolt-accent/60 hover:text-bolt-accent disabled:opacity-40"
-                  >
-                    <Plus className="size-3.5" />
-                    {t("common.apply")}
-                  </button>
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-semibold text-zinc-100">
+                    {t("profiles.fflags")}
+                  </h2>
+                  <span className="rounded-full bg-white/[0.06] px-2.5 py-0.5 font-mono text-[11px] text-zinc-400">
+                    {fflagEntries.length}
+                  </span>
                 </div>
 
-                {/* Manual key/value add */}
-                <div className="flex flex-wrap gap-2">
-                  <input
-                    type="text"
-                    value={customFlagKey}
-                    onChange={(e) => setCustomFlagKey(e.target.value)}
-                    placeholder="FFlag Key"
-                    className="min-w-[180px] flex-1 rounded-xl border border-bolt-border bg-bolt-surface px-3 py-2 font-mono text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-bolt-accent focus:outline-none"
-                  />
-                  <input
-                    type="text"
-                    value={customFlagValue}
-                    onChange={(e) => setCustomFlagValue(e.target.value)}
-                    placeholder="Value"
-                    className="w-36 rounded-xl border border-bolt-border bg-bolt-surface px-3 py-2 font-mono text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-bolt-accent focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    disabled={!customFlagKey.trim()}
-                    onClick={handleAddCustomFlag}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-bolt-border bg-bolt-surface px-3.5 py-2 text-xs font-medium text-zinc-200 transition-colors hover:border-bolt-accent/60 hover:text-bolt-accent disabled:opacity-40"
-                  >
-                    <Plus className="size-3.5" />
-                    {t("common.confirm")}
-                  </button>
+                {/* Add FFlag Controls */}
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap gap-2">
+                    <select
+                      value={selectedAllowlistFlag}
+                      onChange={(e) => setSelectedAllowlistFlag(e.target.value)}
+                      className="min-w-[220px] flex-1 rounded-xl bg-bolt-surface px-3.5 py-2 text-xs text-zinc-200 ring-1 ring-white/[0.07] focus:ring-bolt-accent/60 focus:outline-none"
+                    >
+                      <option value="" className="bg-bolt-card">
+                        {t("engine.allowlisted")}…
+                      </option>
+                      {allowlist.map((def) => (
+                        <option key={def.name} value={def.name} className="bg-bolt-card">
+                          {def.name} ({def.category})
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      disabled={!selectedAllowlistFlag}
+                      onClick={handleAddFromAllowlist}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-white/[0.06] px-3.5 py-2 text-xs font-medium text-zinc-200 ring-1 ring-white/[0.07] transition-colors hover:bg-bolt-accent/15 hover:text-bolt-accent disabled:opacity-40"
+                    >
+                      <Plus className="size-3.5" />
+                      <span>{t("common.apply")}</span>
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    <input
+                      type="text"
+                      value={customFlagKey}
+                      onChange={(e) => setCustomFlagKey(e.target.value)}
+                      placeholder="FFlag Key"
+                      className="min-w-[180px] flex-1 rounded-xl bg-bolt-surface px-3.5 py-2 font-mono text-xs text-zinc-100 ring-1 ring-white/[0.07] placeholder:text-zinc-500 focus:ring-bolt-accent/60 focus:outline-none"
+                    />
+                    <input
+                      type="text"
+                      value={customFlagValue}
+                      onChange={(e) => setCustomFlagValue(e.target.value)}
+                      placeholder="Value"
+                      className="w-36 rounded-xl bg-bolt-surface px-3.5 py-2 font-mono text-xs text-zinc-100 ring-1 ring-white/[0.07] placeholder:text-zinc-500 focus:ring-bolt-accent/60 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      disabled={!customFlagKey.trim()}
+                      onClick={handleAddCustomFlag}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-white/[0.06] px-3.5 py-2 text-xs font-medium text-zinc-200 ring-1 ring-white/[0.07] transition-colors hover:bg-bolt-accent/15 hover:text-bolt-accent disabled:opacity-40"
+                    >
+                      <Plus className="size-3.5" />
+                      <span>{t("common.confirm")}</span>
+                    </button>
+                  </div>
                 </div>
 
                 {/* Current FFlag List */}
                 {fflagEntries.length === 0 ? (
-                  <p className="rounded-xl border border-dashed border-bolt-border bg-bolt-surface/50 px-4 py-5 text-center text-xs text-zinc-500">
+                  <p className="rounded-xl bg-bolt-surface/60 px-4 py-6 text-center text-xs text-zinc-500">
                     {t("common.empty")}
                   </p>
                 ) : (
@@ -549,7 +575,7 @@ export default function ProfilesPage() {
                       return (
                         <div
                           key={name}
-                          className="flex flex-wrap items-center gap-3 rounded-xl border border-bolt-border bg-bolt-surface px-3.5 py-2.5"
+                          className="flex flex-wrap items-center gap-3 rounded-xl bg-bolt-surface/90 px-4 py-3 transition-colors hover:bg-bolt-surface"
                         >
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
@@ -575,21 +601,15 @@ export default function ProfilesPage() {
                             ) : null}
                           </div>
 
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-3">
                             {isBool ? (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleUpdateFlagValue(name, !Boolean(value))
+                              <ToggleSwitch
+                                checked={Boolean(value)}
+                                onChange={(checked) =>
+                                  handleUpdateFlagValue(name, checked)
                                 }
-                                className={`rounded-lg border px-3 py-1 font-mono text-xs font-medium transition-colors ${
-                                  value
-                                    ? "border-bolt-accent bg-bolt-accent/15 text-bolt-accent"
-                                    : "border-bolt-border bg-bolt-card text-zinc-400"
-                                }`}
-                              >
-                                {String(Boolean(value))}
-                              </button>
+                                ariaLabel={name}
+                              />
                             ) : (
                               <input
                                 type="text"
@@ -600,7 +620,7 @@ export default function ProfilesPage() {
                                     parseValueByHint(e.target.value, def?.valueType),
                                   )
                                 }
-                                className="w-28 rounded-lg border border-bolt-border bg-bolt-card px-2.5 py-1 font-mono text-xs text-zinc-100 focus:border-bolt-accent focus:outline-none"
+                                className="w-28 rounded-lg bg-bolt-bg/80 px-2.5 py-1.5 font-mono text-xs text-zinc-100 ring-1 ring-white/[0.08] focus:ring-bolt-accent/60 focus:outline-none"
                               />
                             )}
 
@@ -608,7 +628,7 @@ export default function ProfilesPage() {
                               type="button"
                               onClick={() => handleRemoveFlag(name)}
                               aria-label={t("common.delete")}
-                              className="rounded-lg p-1.5 text-zinc-500 transition-colors hover:bg-bolt-card hover:text-rose-400"
+                              className="rounded-lg p-1.5 text-zinc-500 transition-colors hover:bg-rose-500/15 hover:text-rose-300"
                             >
                               <X className="size-3.5" />
                             </button>
@@ -621,39 +641,36 @@ export default function ProfilesPage() {
               </div>
 
               {/* Mod Override Section */}
-              <div className="space-y-3 border-t border-bolt-border pt-4">
-                <div className="flex items-center justify-between">
+              <div className="space-y-4 border-t border-bolt-border pt-6">
+                <div className="flex items-center justify-between gap-4">
                   <div className="flex items-center gap-2">
                     <Package className="size-4 text-bolt-accent" />
-                    <h2 className="text-sm font-semibold text-zinc-200">
+                    <h2 className="text-sm font-semibold text-zinc-100">
                       {t("profiles.mods")}
                     </h2>
                   </div>
 
-                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-zinc-300">
-                    <input
-                      type="checkbox"
-                      checked={draft.enabledModIds !== null}
-                      onChange={(e) =>
-                        handleToggleModOverrideMode(e.target.checked)
-                      }
-                      className="size-4 rounded border-bolt-border accent-bolt-accent"
-                    />
-                    <span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs text-zinc-400">
                       {draft.enabledModIds !== null
                         ? t("common.enabled")
                         : t("profiles.global")}
                     </span>
-                  </label>
+                    <ToggleSwitch
+                      checked={draft.enabledModIds !== null}
+                      onChange={handleToggleModOverrideMode}
+                      ariaLabel={t("profiles.mods")}
+                    />
+                  </div>
                 </div>
 
                 {draft.enabledModIds !== null ? (
                   mods.length === 0 ? (
-                    <p className="rounded-xl border border-dashed border-bolt-border bg-bolt-surface/50 px-4 py-4 text-center text-xs text-zinc-500">
+                    <p className="rounded-xl bg-bolt-surface/60 px-4 py-6 text-center text-xs text-zinc-500">
                       {t("mods.empty")}
                     </p>
                   ) : (
-                    <div className="grid gap-2 sm:grid-cols-2">
+                    <div className="grid gap-2.5 sm:grid-cols-2">
                       {mods.map((mod) => {
                         const checked = draft.enabledModIds?.includes(mod.id) ?? false;
                         return (
@@ -661,17 +678,17 @@ export default function ProfilesPage() {
                             key={mod.id}
                             type="button"
                             onClick={() => handleToggleModId(mod.id)}
-                            className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-xs transition-colors ${
+                            className={`flex items-center gap-3 rounded-xl px-3.5 py-3 text-left text-xs transition-all ${
                               checked
-                                ? "border-bolt-accent/70 bg-bolt-accent/10 text-zinc-100"
-                                : "border-bolt-border bg-bolt-surface text-zinc-400 hover:border-zinc-600"
+                                ? "bg-bolt-accent/12 text-zinc-100 ring-1 ring-bolt-accent/50"
+                                : "bg-bolt-surface/80 text-zinc-400 ring-1 ring-white/[0.05] hover:bg-bolt-surface hover:text-zinc-200"
                             }`}
                           >
                             <span
-                              className={`grid size-4 shrink-0 place-items-center rounded border ${
+                              className={`grid size-4 shrink-0 place-items-center rounded-md transition-colors ${
                                 checked
-                                  ? "border-bolt-accent bg-bolt-accent text-zinc-950"
-                                  : "border-zinc-600"
+                                  ? "bg-bolt-accent text-zinc-950"
+                                  : "bg-white/[0.07]"
                               }`}
                             >
                               {checked ? <Check className="size-3 stroke-[3]" /> : null}
@@ -689,7 +706,7 @@ export default function ProfilesPage() {
                   )
                 ) : null}
               </div>
-            </>
+            </div>
           )}
         </section>
       </div>
@@ -697,28 +714,28 @@ export default function ProfilesPage() {
       {/* Delete Confirmation Modal */}
       {confirmDeletePlaceId ? (
         <div className="fixed inset-0 z-40 grid place-items-center bg-black/70 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-sm rounded-2xl border border-bolt-border bg-bolt-card p-5 shadow-2xl">
+          <div className="w-full max-w-sm rounded-2xl bg-bolt-card p-6 ring-1 ring-white/[0.1] shadow-2xl">
             <h3 className="text-base font-semibold text-zinc-100">
               {t("common.delete")}
             </h3>
             <p className="mt-2 text-sm text-zinc-400">
               {t("profiles.delete_confirm")}
             </p>
-            <p className="mt-1 font-mono text-xs text-zinc-500">
+            <p className="mt-1.5 font-mono text-xs text-zinc-500">
               {t("profiles.place_id")}: {confirmDeletePlaceId}
             </p>
-            <div className="mt-5 flex justify-end gap-2">
+            <div className="mt-6 flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setConfirmDeletePlaceId(null)}
-                className="rounded-xl border border-bolt-border bg-bolt-surface px-4 py-2 text-xs font-medium text-zinc-300 hover:text-zinc-100"
+                className="rounded-xl bg-white/[0.06] px-4 py-2 text-xs font-medium text-zinc-300 transition-colors hover:bg-white/[0.1] hover:text-zinc-100"
               >
                 {t("common.cancel")}
               </button>
               <button
                 type="button"
                 onClick={() => void handleDeleteProfile(confirmDeletePlaceId)}
-                className="rounded-xl bg-rose-500 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-400"
+                className="rounded-xl bg-rose-500 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-400"
               >
                 {t("common.confirm")}
               </button>
