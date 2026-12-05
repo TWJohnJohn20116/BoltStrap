@@ -55,8 +55,12 @@ jobs:
 
       # Runs the unit tests plus the export_bindings test that regenerates
       # src/bindings.ts, proving the Rust <-> TypeScript contract still compiles.
-      # Runs the integration tests (tests/bindings.rs regenerates src/bindings.ts
-      # without opening a window) plus the binary targets.
+      # Regenerates src/bindings.ts from the specta registry, proving the Rust
+      # <-> TypeScript IPC contract still compiles and matches.
+      - name: Generate TypeScript bindings
+        working-directory: src-tauri
+        run: cargo run --bin export_bindings
+
       - name: cargo test
         working-directory: src-tauri
         run: cargo test --no-fail-fast
